@@ -1,0 +1,12 @@
+---
+dependencies: []
+
+galaxy_info:
+  role_name: speedtest_tracker
+  author: Lorenzo Calisti
+  description: Deploy Speedtest Tracker as a Docker Compose stack.
+  license: MIT
+  min_ansible_version: "2.1"
+  galaxy_tags:
+    - speedtest
+    - docker
