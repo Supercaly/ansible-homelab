@@ -1,0 +1,144 @@
+---
+# yaml-language-server: $schema=none
+#
+# Speedtest Tracker only exposes the latest result, with the Ookla server and
+# test metadata as labels. When the server changes the old series disappears,
+# so every rule first drops those labels with `max without(...)` and then
+# computes the median over the last 3h (3 tests with an hourly schedule): an
+# alert fires only when the majority of recent tests is bad.
+#
+# Line: FTTH 1000/300 Mbps.
+groups:
+  - name: SpeedtestTracker
+    rules:
+      - alert: SpeedtestTrackerDown
+        expr: 'up{job="speedtest"} == 0'
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Speedtest Tracker endpoint down"
+          description: "Speedtest Tracker target {{ $labels.instance }} has been down for more than 5 minutes. Network quality is not being monitored."
+
+      - alert: SpeedtestStale
+        expr: >
+          max without(server_id, server_name, server_country, server_location, isp, scheduled, healthy, status, app_name) (
+            speedtest_tracker_result_id{job="speedtest"}
+          )
+          - max without(server_id, server_name, server_country, server_location, isp, scheduled, healthy, status, app_name) (
+            speedtest_tracker_result_id{job="speedtest"} offset 3h
+          )
+          <= 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "No new speedtest in the last 3 hours"
+          description: "Speedtest Tracker on {{ $labels.instance }} has not recorded a new result in the last 3 hours. Check the schedule and the container logs."
+
+      - alert: SpeedtestFailed
+        expr: 'count without(server_id, server_name, server_country, server_location, isp, scheduled, healthy, app_name) (speedtest_tracker_result_id{job="speedtest", status="failed"}) > 0'
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Latest speedtest failed"
+          description: "The latest speedtest on {{ $labels.instance }} failed. The internet connection may be down."
+
+      - alert: SpeedtestDownloadDegraded
+        expr: >
+          quantile_over_time(0.5, (
+            max without(server_id, server_name, server_country, server_location, isp, scheduled, healthy, status, app_name) (
+              speedtest_tracker_download_bits{job="speedtest", status="completed"}
+            )
+          )[3h:1m]) < 400e6 >= 150e6
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Download speed degraded"
+          description: "Median download speed over the last 3h is {{ $value | humanize }}bps (threshold 400Mbps, line 1000Mbps)."
+
+      - alert: SpeedtestDownloadCritical
+        expr: >
+          quantile_over_time(0.5, (
+            max without(server_id, server_name, server_country, server_location, isp, scheduled, healthy, status, app_name) (
+              speedtest_tracker_download_bits{job="speedtest", status="completed"}
+            )
+          )[3h:1m]) < 150e6
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Download speed critically low"
+          description: "Median download speed over the last 3h is {{ $value | humanize }}bps (threshold 150Mbps, line 1000Mbps)."
+
+      - alert: SpeedtestUploadDegraded
+        expr: >
+          quantile_over_time(0.5, (
+            max without(server_id, server_name, server_country, server_location, isp, scheduled, healthy, status, app_name) (
+              speedtest_tracker_upload_bits{job="speedtest", status="completed"}
+            )
+          )[3h:1m]) < 150e6 >= 50e6
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Upload speed degraded"
+          description: "Median upload speed over the last 3h is {{ $value | humanize }}bps (threshold 150Mbps, line 300Mbps)."
+
+      - alert: SpeedtestUploadCritical
+        expr: >
+          quantile_over_time(0.5, (
+            max without(server_id, server_name, server_country, server_location, isp, scheduled, healthy, status, app_name) (
+              speedtest_tracker_upload_bits{job="speedtest", status="completed"}
+            )
+          )[3h:1m]) < 50e6
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Upload speed critically low"
+          description: "Median upload speed over the last 3h is {{ $value | humanize }}bps (threshold 50Mbps, line 300Mbps)."
+
+      - alert: SpeedtestHighPing
+        expr: >
+          quantile_over_time(0.5, (
+            max without(server_id, server_name, server_country, server_location, isp, scheduled, healthy, status, app_name) (
+              speedtest_tracker_ping_ms{job="speedtest", status="completed"}
+            )
+          )[3h:1m]) > 60
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High idle latency"
+          description: "Median idle ping over the last 3h is {{ $value | humanize }}ms (threshold 60ms)."
+
+      - alert: SpeedtestPacketLoss
+        expr: >
+          avg_over_time((
+            max without(server_id, server_name, server_country, server_location, isp, scheduled, healthy, status, app_name) (
+              speedtest_tracker_packet_loss_percent{job="speedtest", status="completed"}
+            )
+          )[3h:1m]) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Packet loss detected"
+          description: "Average packet loss over the last 3h is {{ $value | humanize }}% (threshold 1%)."
+
+      - alert: SpeedtestBufferbloat
+        expr: >
+          quantile_over_time(0.5, (
+            max without(server_id, server_name, server_country, server_location, isp, scheduled, healthy, status, app_name) (
+              speedtest_tracker_download_latency_iqm_ms{job="speedtest", status="completed"}
+            )
+          )[3h:1m]) > 500
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Bufferbloat under load"
+          description: "Median latency during download over the last 3h is {{ $value | humanize }}ms (threshold 500ms). Consider enabling SQM on the router."
