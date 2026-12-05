@@ -1,0 +1,6 @@
+---
+- name: Test speedtest-tracker role.
+  hosts: localhost
+  remote_user: root
+  roles:
+    - speedtest_tracker

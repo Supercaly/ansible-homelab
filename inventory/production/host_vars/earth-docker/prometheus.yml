@@ -21,6 +21,7 @@ prometheus_file_sd:
         - "https://{{ vaultwarden_domain }}"
         - "https://{{ portfolio_domain }}"
         - "https://{{ immich_domain }}"
+        - "https://{{ speedtest_tracker_domain }}/api/healthcheck"
       labels:
         module: http_2xx
   nut:
@@ -28,3 +29,7 @@ prometheus_file_sd:
       labels:
         hostname: "{{ inventory_hostname }}"
         ups: "apcups"
+  speedtest:
+    - targets: ["{{ interfaces.lan.ip4.address }}:{{ speedtest_tracker_port }}"]
+      labels:
+        hostname: "{{ inventory_hostname }}"
