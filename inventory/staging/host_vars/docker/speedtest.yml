@@ -1,0 +1,7 @@
+---
+speedtest_tracker_root: /srv/stacks/speedtest
+speedtest_tracker_domain: "speedtest.{{ network.domain }}"
+speedtest_tracker_port: 8003
+speedtest_tracker_app_url: "https://{{ speedtest_tracker_domain }}"
+speedtest_tracker_app_key: "{{ vault_speedtest_tracker_app_key }}"
+speedtest_tracker_speedtest_schedule: "*/10 * * * *"

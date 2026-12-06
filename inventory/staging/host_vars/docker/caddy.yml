@@ -36,3 +36,12 @@ caddy_sites:
 
           reverse_proxy "{{ interfaces.lan.ip4.address }}:{{ immich_port }}"
         }
+  - name: "speedtest"
+    content: |
+        https://{{ speedtest_tracker_domain }} {
+          import logging "speedtest.log"
+          import encode
+          import private
+
+          reverse_proxy "{{ interfaces.lan.ip4.address }}:{{ speedtest_tracker_port }}"
+        }
