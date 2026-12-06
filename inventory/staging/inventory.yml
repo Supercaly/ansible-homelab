@@ -16,8 +16,6 @@ all:
       hosts:
         adguard:
         caddy:
-        ntfy:
-        influxdb:
         grafana:
         jellyfin:
         prometheus:
