@@ -71,19 +71,3 @@
   roles:
     - role: grafana.grafana.grafana
       tags: grafana
-
-- name: Configure InfluxDB.
-  hosts: influxdb
-  become: true
-  gather_facts: false
-  roles:
-    - role: influxdb2
-      tags: influxdb
-
-- name: Configure NTFY.
-  hosts: ntfy
-  become: true
-  gather_facts: false
-  roles:
-    - role: ntfy
-      tags: ntfy
