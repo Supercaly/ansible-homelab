@@ -16,14 +16,14 @@ ddns_config:
   # We need to update every public subdomain manually.
   settings:
     - domain: "{{ portfolio_domain }}"
-      provider: "{{ vault_provider }}"
-      username: "{{ vault_username }}"
-      password: "{{ vault_password }}"
+      provider: "{{ vault_ddns_provider }}"
+      username: "{{ vault_ddns_username }}"
+      password: "{{ vault_ddns_password }}"
       ip_version: "ipv4"
     - domain: "{{ vaultwarden_domain }}"
-      provider: "{{ vault_provider }}"
-      username: "{{ vault_username }}"
-      password: "{{ vault_password }}"
+      provider: "{{ vault_ddns_provider }}"
+      username: "{{ vault_ddns_username }}"
+      password: "{{ vault_ddns_password }}"
       ip_version: "ipv4"
 
 ddns_shoutrrr_address: >-
