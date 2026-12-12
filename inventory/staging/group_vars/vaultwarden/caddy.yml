@@ -1,0 +1,11 @@
+---
+caddy_sites__vaultwarden:
+  - name: "vaultwarden"
+    content: |
+      https://{{ vaultwarden_domain }} {
+        import logging "vaultwarden.log"
+        import encode
+        import private
+
+        reverse_proxy "{{ interfaces.lan.ip4.address }}:{{ vaultwarden_port }}"
+      }

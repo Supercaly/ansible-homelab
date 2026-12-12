@@ -1,5 +1,5 @@
 ---
-caddy_sites:
+caddy_sites__host:
   - name: "jellyfin"
     content: |
         https://jellyfin.{{ network.domain }} {

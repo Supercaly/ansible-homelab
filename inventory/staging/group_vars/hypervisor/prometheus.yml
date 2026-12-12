@@ -7,11 +7,7 @@ zfs_exporter_group: "node-exp"
 smartctl_exporter_system_user: "root"
 smartctl_exporter_system_group: "root"
 
-prometheus_file_sd:
-  node:
-    - targets: ["{{ ansible_host }}:{{ node_exporter_port }}"]
-      labels:
-        hostname: "{{ inventory_hostname }}"
+prometheus_file_sd__hypervisor:
   pve:
     - targets: ["{{ ansible_host }}:9221"]
       labels:

@@ -21,17 +21,9 @@
   become: true
   gather_facts: false
   tags: caddy
-  pre_tasks:
-    - name: Generate 'caddy_site' variable from dynamic services.
-      ansible.builtin.set_fact:
-        caddy_sites: >-
-          {{
-            groups['all'] |
-            map('ansible.builtin.extract', hostvars) |
-            selectattr('caddy_sites', 'defined') |
-            map(attribute='caddy_sites') |
-            list |
-            flatten
-          }}
   roles:
     - role: caddy
+      vars:
+        # Combine the `caddy_sites__*` fragments defined by every host and group,
+        # see docs/scoped-vars.md.
+        caddy_sites: "{{ groups['all'] | concat_scoped_lists(hostvars, 'caddy_sites') }}"

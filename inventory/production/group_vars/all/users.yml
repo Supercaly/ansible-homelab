@@ -1,5 +1,5 @@
 ---
-system_users_all:
+system_users__all:
   # Ansible management user
   # This user should be already present since we are using
   # Ansible (duh), but we ensure it is properly configured.

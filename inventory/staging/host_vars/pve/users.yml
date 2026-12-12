@@ -1,9 +1,9 @@
 ---
-system_groups_host:
+system_groups__host:
   - name: "shared_data"
     gid: 2000
 
-system_users_host:
+system_users__host:
   # Shared data user
   - name: "shared_data"
     uid: 2000

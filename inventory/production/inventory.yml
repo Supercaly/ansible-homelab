@@ -47,6 +47,31 @@ all:
       hosts:
         earth-docker:
 
+    # Services hosted on Docker hosts.
+    # Each service has its own group: move it to another Docker host by
+    # changing the host here. Everything that belongs to the service (settings,
+    # secrets, reverse proxy and monitoring fragments) lives in `group_vars/<service>`
+    # and follows it. Only what depends on the host stays in `host_vars`
+    # (e.g. NFS mounts and users needed by Immich).
+    ddns:
+      hosts:
+        earth-docker:
+    vaultwarden:
+      hosts:
+        earth-docker:
+    portfolio:
+      hosts:
+        earth-docker:
+    immich:
+      hosts:
+        earth-docker:
+    speedtest_tracker:
+      hosts:
+        earth-docker:
+    nut_exporter:
+      hosts:
+        earth-docker:
+
     # Media servers
     media:
       hosts:
@@ -57,8 +82,8 @@ all:
       hosts:
         altair:
     nfs-client:
-      hosts:
-        earth-docker:
+      children:
+        immich:
 
     # Samba hosts
     samba-server:

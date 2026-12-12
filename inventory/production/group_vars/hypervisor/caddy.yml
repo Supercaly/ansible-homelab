@@ -1,5 +1,5 @@
 ---
-caddy_sites:
+caddy_sites__hypervisor:
   - name: "{{ inventory_hostname }}"
     content: |
         https://{{ inventory_hostname }}.{{ network.domain }} {

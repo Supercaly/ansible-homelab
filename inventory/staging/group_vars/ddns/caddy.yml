@@ -1,0 +1,11 @@
+---
+caddy_sites__ddns:
+  - name: "ddns"
+    content: |
+      https://{{ ddns_domain }} {
+        import logging "ddns.log"
+        import encode
+        import private
+
+        reverse_proxy "{{ interfaces.lan.ip4.address }}:{{ ddns_port }}"
+      }

@@ -1,0 +1,7 @@
+---
+# yaml-language-server: $schema=none
+prometheus_file_sd__vaultwarden:
+  blackbox:
+    - targets: ["https://{{ vaultwarden_domain }}"]
+      labels:
+        module: http_2xx

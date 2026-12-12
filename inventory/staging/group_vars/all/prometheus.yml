@@ -3,8 +3,9 @@
 prometheus_port: 9090
 node_exporter_port: 9100
 
-prometheus_file_sd:
+# Node exporter is installed on every host. Guests expose it on their address.
+prometheus_file_sd__all:
   node:
-    - targets: ["{{ ansible_host }}:{{ node_exporter_port }}"]
+    - targets: ["{{ interfaces.lan.ip4.address if interfaces is defined else ansible_host }}:{{ node_exporter_port }}"]
       labels:
         hostname: "{{ inventory_hostname }}"

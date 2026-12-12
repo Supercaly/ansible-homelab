@@ -1,5 +1,5 @@
 ---
-caddy_sites:
+caddy_sites__host:
   - name: "adguard"
     content: |
         https://{{ adguardhome_domain }} {
