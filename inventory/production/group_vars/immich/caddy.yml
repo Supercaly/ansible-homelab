@@ -1,0 +1,11 @@
+---
+caddy_sites__immich:
+  - name: "immich"
+    content: |
+      https://{{ immich_domain }} {
+        import logging "immich.log"
+        import encode
+        import private
+
+        reverse_proxy "{{ interfaces.lan.ip4.address }}:{{ immich_port }}"
+      }

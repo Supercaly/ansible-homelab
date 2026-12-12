@@ -1,10 +1,6 @@
 ---
 # yaml-language-server: $schema=none
-prometheus_file_sd:
-  node:
-    - targets: ["{{ interfaces.lan.ip4.address }}:{{ node_exporter_port }}"]
-      labels:
-        hostname: "{{ inventory_hostname }}"
+prometheus_file_sd__host:
   blackbox:
     - targets: ["https://{{ grafana_dashboard_domain }}"]
       labels:

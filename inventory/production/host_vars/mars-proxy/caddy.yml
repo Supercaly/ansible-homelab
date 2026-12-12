@@ -9,7 +9,7 @@ caddy_snippets:
   - "files/caddy/snippets/logging.caddy.j2"
   - "files/caddy/snippets/private.caddy.j2"
 
-caddy_sites:
+caddy_sites__host:
   - name: "basesite"
     content: |
         https://{{ network.domain }} {

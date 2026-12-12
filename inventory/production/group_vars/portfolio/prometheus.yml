@@ -1,0 +1,7 @@
+---
+# yaml-language-server: $schema=none
+prometheus_file_sd__portfolio:
+  blackbox:
+    - targets: ["https://{{ portfolio_domain }}"]
+      labels:
+        module: http_2xx

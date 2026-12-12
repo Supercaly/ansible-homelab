@@ -1,30 +1,10 @@
 ---
-system_groups_host:
+system_groups__host:
   - name: "docker"
-    # Ensure shared photo group exists
-  - name: "photo"
-    gid: 2001
 
-system_users_host:
-  # Ensure root user can access photo
-  - name: "root"
-    groups:
-      - "photo"
-    append: true
-
-  # Ensure admin user can access docker and photo
+system_users__host:
+  # Ensure admin user can access docker
   - name: "lorenzo"
     groups:
       - "docker"
-      - "photo"
     append: true
-
-  # Shared photo user
-  - name: "photo"
-    uid: 2001
-    comment: "Owns shared photo directories"
-    group: "photo"
-    password_lock: true
-    system: true
-    create_home: false
-    shell: /usr/sbin/nologin

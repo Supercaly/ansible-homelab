@@ -11,24 +11,10 @@
       tags: update
     - role: system_users
       vars:
-        # Collect list variables for groups and users spread amongs all hosts,
-        # group_vars and host_vars.
-        #
-        # Ansible overwrites variables defined inside group_vars with the one
-        # found in host_vars. This mechanism lets us split list variable definition
-        # across groups and hosts.
-        system_groups: >-
-          {{
-            system_groups_all | default([]) +
-            system_groups_group | default([]) +
-            system_groups_host | default([])
-          }}
-        system_users: >-
-          {{
-            system_users_all | default([]) +
-            system_users_group | default([]) +
-            system_users_host | default([])
-          }}
+        # Combine the `system_groups__*` and `system_users__*` fragments defined
+        # in group_vars/all, in groups and in host_vars (see docs/scoped-vars.md).
+        system_groups: "{{ [inventory_hostname] | concat_scoped_lists(hostvars, 'system_groups') }}"
+        system_users: "{{ [inventory_hostname] | concat_scoped_lists(hostvars, 'system_users') }}"
       tags: users
     - role: ssh
       tags: ssh

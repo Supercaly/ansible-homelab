@@ -1,0 +1,8 @@
+---
+# yaml-language-server: $schema=none
+prometheus_file_sd__nut_exporter:
+  nut:
+    - targets: ["{{ interfaces.lan.ip4.address }}:{{ nut_exporter_port }}"]
+      labels:
+        hostname: "{{ inventory_hostname }}"
+        ups: "apcups"

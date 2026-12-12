@@ -1,0 +1,8 @@
+---
+# yaml-language-server: $schema=none
+# cAdvisor exporter, installed on every Docker host.
+prometheus_file_sd__docker:
+  docker:
+    - targets: ["{{ interfaces.lan.ip4.address }}:8080"]
+      labels:
+        hostname: "{{ inventory_hostname }}"

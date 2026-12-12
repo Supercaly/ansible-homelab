@@ -1,0 +1,13 @@
+---
+# yaml-language-server: $schema=none
+prometheus_file_sd__immich:
+  immich:
+    - targets:
+        - "{{ interfaces.lan.ip4.address }}:{{ immich_metrics_port_server }}"
+        - "{{ interfaces.lan.ip4.address }}:{{ immich_metrics_port_microservices }}"
+      labels:
+        hostname: "{{ inventory_hostname }}"
+  blackbox:
+    - targets: ["https://{{ immich_domain }}"]
+      labels:
+        module: http_2xx

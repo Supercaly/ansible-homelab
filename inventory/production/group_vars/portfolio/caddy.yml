@@ -1,0 +1,15 @@
+---
+caddy_sites__portfolio:
+  - name: "portfolio"
+    content: |
+      # Redirect www to the non-www domain.
+      https://www.{{ portfolio_domain }} {
+        redir https://{{ portfolio_domain }}{uri} permanent
+      }
+
+      https://{{ portfolio_domain }} {
+        import logging "portfolio.log"
+        import encode
+
+        reverse_proxy "{{ interfaces.lan.ip4.address }}:{{ portfolio_port }}"
+      }

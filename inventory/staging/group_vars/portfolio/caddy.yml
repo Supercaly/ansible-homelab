@@ -1,0 +1,11 @@
+---
+caddy_sites__portfolio:
+  - name: "portfolio"
+    content: |
+      https://{{ portfolio_domain }} {
+        import logging "portfolio.log"
+        import encode
+        import private
+
+        reverse_proxy "{{ interfaces.lan.ip4.address }}:{{ portfolio_port }}"
+      }

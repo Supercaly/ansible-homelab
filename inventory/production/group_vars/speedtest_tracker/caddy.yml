@@ -1,0 +1,11 @@
+---
+caddy_sites__speedtest_tracker:
+  - name: "speedtest"
+    content: |
+      https://{{ speedtest_tracker_domain }} {
+        import logging "speedtest.log"
+        import encode
+        import private
+
+        reverse_proxy "{{ interfaces.lan.ip4.address }}:{{ speedtest_tracker_port }}"
+      }

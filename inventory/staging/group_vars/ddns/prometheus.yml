@@ -1,0 +1,7 @@
+---
+# yaml-language-server: $schema=none
+prometheus_file_sd__ddns:
+  blackbox:
+    - targets: ["https://{{ ddns_domain }}"]
+      labels:
+        module: http_2xx

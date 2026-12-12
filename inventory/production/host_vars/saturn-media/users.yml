@@ -1,5 +1,5 @@
 ---
-system_groups_host:
+system_groups__host:
   # Ensure render group exist for iGPU passthrough
   - name: render
     gid: 104
@@ -7,7 +7,7 @@ system_groups_host:
   - name: media
     gid: 2000
 
-system_users_host:
+system_users__host:
   # Ensure jellyfin user can access shared media
   - name: jellyfin
     groups:

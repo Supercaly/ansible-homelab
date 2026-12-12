@@ -1,5 +1,5 @@
 ---
-caddy_sites:
+caddy_sites__host:
   - name: "grafana"
     content: |
         https://{{ grafana_dashboard_domain }} {

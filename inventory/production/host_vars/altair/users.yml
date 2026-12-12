@@ -1,5 +1,5 @@
 ---
-system_groups_host:
+system_groups__host:
   # Groups for shared media, photos, and backups
   - name: "media"
     gid: 2000
@@ -8,7 +8,7 @@ system_groups_host:
   - name: "backup"
     gid: 2010
 
-system_users_host:
+system_users__host:
   # Users for shared media, photos, and backups
   - name: "media"
     uid: 2000
