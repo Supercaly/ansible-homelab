@@ -10,5 +10,5 @@ speedtest_tracker_app_url: "https://{{ speedtest_tracker_domain }}"
 speedtest_tracker_app_key: "{{ vault_speedtest_tracker_app_key }}"
 speedtest_tracker_speedtest_schedule: "17 * * * *"
 
-speedtest_tracker_admin_email: "{{ vault_speedtest_tracker_admin_email }}"
+speedtest_tracker_admin_email: "{{ email_admin }}"
 speedtest_tracker_admin_password: "{{ vault_speedtest_tracker_admin_password }}"

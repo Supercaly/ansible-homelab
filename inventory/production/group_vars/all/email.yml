@@ -1,0 +1,7 @@
+---
+# Identity of admin accounts (PVE users, Grafana, Speedtest Tracker).
+email_admin: "djonline96@gmail.com"
+# Recipient of alerts and notifications (see `smtp_to`).
+email_notifications: "{{ email_admin }}"
+# ACME (Let's Encrypt) contact for Caddy.
+email_acme: "{{ email_admin }}"

@@ -4,7 +4,6 @@ caddy_trust_local_ca: true
 caddy_global_options: |
     debug
 
-    email "djonline96@gmail.com"
     local_certs
 
 caddy_snippets:
