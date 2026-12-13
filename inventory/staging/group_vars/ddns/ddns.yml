@@ -4,11 +4,13 @@ ddns_domain: "ddns.{{ network.domain }}"
 ddns_port: 8000
 ddns_config:
   settings:
-    - provider: "{{ vault_ddns_provider }}"
-      domain: "{{ vault_ddns_domain }}"
-      username: "{{ vault_ddns_username }}"
-      password: "{{ vault_ddns_password }}"
+    - provider: "custom"
+      domain: "*.{{ network.domain }}"
+      url: "https://httpbin.org/anything?status=good"
       ip_version: "ipv4"
+      ipv4key: "ipv4"
+      ipv6key: "ipv6"
+      success_regex: "good"
 ddns_shoutrrr_address: >-
   smtp://{{ smtp_username }}:{{ smtp_password | ansible.builtin.urlencode }}@{{
     smtp_host }}:{{ smtp_port }}/?from={{ smtp_from }}&to={{
