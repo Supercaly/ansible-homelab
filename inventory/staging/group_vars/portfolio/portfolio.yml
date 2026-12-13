@@ -1,0 +1,4 @@
+---
+portfolio_root: "{{ docker_base_root }}/portfolio"
+portfolio_port: 8002
+portfolio_domain: "portfolio.{{ network.domain }}"

@@ -44,7 +44,7 @@
     - role: prometheus.prometheus.smartctl_exporter
       tags: smartctl_exporter
 
-- name: Configure cAdvisor exporter on Docker hosts.
+- name: Configure cAdvisor on Docker hosts.
   hosts: docker
   become: true
   gather_facts: false
@@ -52,10 +52,8 @@
   roles:
     - role: prometheus.prometheus.cadvisor
       tags: cadvisor
-    - role: nut_exporter
-      tags: nut_exporter
 
-- name: Configure Grafana.
+- name: Configure Grafana Dashboard.
   hosts: grafana
   become: true
   gather_facts: false

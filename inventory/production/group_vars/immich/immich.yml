@@ -2,7 +2,7 @@
 immich_domain: "photo.{{ network.domain }}"
 immich_version: "v3"
 
-immich_root: "/srv/stacks/immich"
+immich_root: "{{ docker_base_root }}/immich"
 immich_port: 2283
 immich_timezone: "{{ system_locale_timezone }}"
 

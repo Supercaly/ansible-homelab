@@ -21,6 +21,10 @@
   gather_facts: false
   tags:
     - nfs
+  vars:
+    # Combine the `nfs_mounts__*` fragments of the host and its groups,
+    # see docs/scoped-vars.md.
+    nfs_mounts: "{{ [inventory_hostname] | concat_scoped_lists(hostvars, 'nfs_mounts') }}"
   tasks:
     - name: Ensure NFS client service is present.
       ansible.builtin.package:
@@ -34,7 +38,7 @@
         fstype: "{{ __mount.fstype | ansible.builtin.mandatory }}"
         opts: "{{ __mount.opts | default(omit) }}"
         state: "{{ __mount.state | default('mounted') }}"
-      loop: "{{ nfs_mounts | default([]) }}"
+      loop: "{{ nfs_mounts }}"
       loop_control:
         loop_var: "__mount"
         label: "{{ __mount.src }}"

@@ -1,18 +1,60 @@
 ---
-- name: Configure services hosted on Docker.
+- name: Configure Docker hosts.
   hosts: docker
   become: true
   gather_facts: false
   roles:
     - role: geerlingguy.docker
       tags: docker
+
+# Each service runs on the hosts of its own group, see the "Services hosted
+# on Docker hosts" section of the inventory.
+- name: Configure DDNS.
+  hosts: ddns
+  become: true
+  gather_facts: false
+  roles:
     - role: ddns
       tags: ddns
+
+- name: Configure Vaultwarden.
+  hosts: vaultwarden
+  become: true
+  gather_facts: false
+  roles:
     - role: vaultwarden
       tags: vaultwarden
+
+- name: Configure Portfolio.
+  hosts: portfolio
+  become: true
+  gather_facts: false
+  roles:
     - role: portfolio
       tags: portfolio
+
+- name: Configure Immich.
+  hosts: immich
+  become: true
+  gather_facts: false
+  roles:
     - role: immich
       tags: immich
+
+- name: Configure Speedtest Tracker.
+  hosts: speedtest_tracker
+  become: true
+  gather_facts: false
+  roles:
     - role: speedtest_tracker
       tags: speedtest
+
+# NUT exporter runs as a Docker stack, so it must come after the Docker play.
+- name: Configure NUT exporter.
+  hosts: nut_exporter
+  become: true
+  gather_facts: false
+  tags: monitoring
+  roles:
+    - role: nut_exporter
+      tags: nut_exporter

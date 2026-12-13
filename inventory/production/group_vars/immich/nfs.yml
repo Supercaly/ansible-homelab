@@ -1,7 +1,7 @@
 ---
-nfs_mounts:
+nfs_mounts__immich:
   # TODO: Use domain name instead of fixed IP
   - src: "{{ nfs_server_address }}:/tank/photo"
-    path: "/mnt/photo"
+    path: "{{ immich_upload_location }}"
     fstype: "nfs"
     opts: "rw,sync,hard,noatime,nofail,_netdev,rsize=131072,wsize=131072"

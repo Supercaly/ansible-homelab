@@ -3,10 +3,9 @@ vaultwarden_server_version: "1.37.1"
 vaultwarden_timezone: "{{ system_locale_timezone }}"
 vaultwarden_backup_version: "1.27.0"
 
-vaultwarden_domain: "pwd.{{ network.domain }}"
 vaultwarden_port: 8001
 
-vaultwarden_root: "/srv/stacks/vaultwarden"
+vaultwarden_root: "{{ docker_base_root }}/vaultwarden"
 vaultwarden_remote_dir: "/backup/vaultwarden"
 vaultwarden_zip_password: "{{ vault_vaultwarden_zip_password }}"
 vaultwarden_backup_cron: "0 0 * * *"
