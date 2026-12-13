@@ -54,3 +54,5 @@ This playbook acts as the entry point and orchestrates the configuration of the 
 - [Ansible Vault setup](docs/vault-password.md)
 - [SSH Key Setup](docs/protected-ssh-keys.md)
 - [Controlling playbooks execution](docs/playbook-execution.md)
+- [Scoped list variables](docs/scoped-vars.md)
+- [Docker services](docs/docker-services.md)

@@ -1,6 +1,6 @@
 ---
 speedtest_tracker_version: "v1.15.1-ls181"
-speedtest_tracker_root: /srv/stacks/speedtest
+speedtest_tracker_root: "{{ docker_base_root }}/speedtest"
 speedtest_tracker_timezone: "{{ system_locale_timezone }}"
 
 speedtest_tracker_domain: "speedtest.{{ network.domain }}"

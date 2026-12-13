@@ -1,7 +1,7 @@
 ---
 nut_exporter_version: "3.3.0"
 nut_exporter_timezone: "{{ system_locale_timezone }}"
-nut_exporter_root: /srv/stacks/nut_exporter
+nut_exporter_root: "{{ docker_base_root }}/nut_exporter"
 nut_exporter_port: 9199
 nut_exporter_server: "{{ nut_server_address }}"
 

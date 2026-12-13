@@ -1,5 +1,5 @@
 ---
-nfs_mounts:
+nfs_mounts__host:
   - src: "{{ nfs_server_address }}:/mnt/test_tank/test_data"
     path: "/mnt/test_data"
     fstype: "nfs"
