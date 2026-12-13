@@ -1,7 +1,7 @@
 ---
 caddy_version: "v2.11.4"
 caddy_global_options: |
-    email "djonline96@gmail.com"
+    email "{{ email_acme }}"
     acme_dns infomaniak "{{ vault_infomaniak_token }}"
 
 caddy_snippets:

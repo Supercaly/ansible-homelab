@@ -6,4 +6,4 @@ smtp_username: "staging"
 smtp_password: "staging"
 
 smtp_from: "alerts@staging.local"
-smtp_to: "user@staging.local"
+smtp_to: "{{ email_notifications }}"

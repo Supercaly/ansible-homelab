@@ -23,7 +23,7 @@ pve_groups:
 pve_users:
   # User password is the same as the Linux password.
   - name: lorenzo@pam
-    email: l.calisti96@gmail.com
+    email: "{{ email_admin }}"
     firstname: Lorenzo
     lastname: Calisti
     groups: [admin]

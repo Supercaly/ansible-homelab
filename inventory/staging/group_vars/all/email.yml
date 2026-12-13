@@ -1,0 +1,5 @@
+---
+# Identity of admin accounts (Grafana).
+email_admin: "admin@staging.local"
+# Recipient of alerts and notifications (see `smtp_to`).
+email_notifications: "user@staging.local"
