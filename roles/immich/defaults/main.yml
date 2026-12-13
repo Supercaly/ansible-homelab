@@ -14,6 +14,10 @@ immich_db_data_location: "{{ immich_root }}/postgres"
 immich_db_username: "postgres"
 immich_db_name: "immich"
 
+# Address the server and the metrics listeners bind to (`IMMICH_HOST`).
+# Empty means the Immich default.
+immich_host: ""
+
 # Prometheus metrics
 immich_metrics_enabled: false
 immich_metrics_port_server: 8081

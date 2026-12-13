@@ -4,6 +4,11 @@ immich_port: 2283
 immich_domain: "photo.{{ network.domain }}"
 immich_db_password: "{{ vault_immich_db_password }}"
 
+# Immich v3.4.2 binds to `::` by default and the metrics endpoints answer
+# `400 Bad Request` with that address, see
+# https://github.com/immich-app/immich/issues/33466.
+# Remove it when a release with the fix is available.
+immich_host: "0.0.0.0"
 immich_metrics_enabled: true
 immich_metrics_port_server: 8081
 immich_metrics_port_microservices: 8082

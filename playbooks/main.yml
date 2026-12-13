@@ -31,14 +31,16 @@
 - name: Configure networking services.
   ansible.builtin.import_playbook: networking.yml
 
+- name: Configure docker services.
+  ansible.builtin.import_playbook: services.yml
+
+# Monitoring runs after the services: exporters like cAdvisor must find Docker
+# already running when they start.
 - name: Configure monitoring services.
   ansible.builtin.import_playbook: monitoring.yml
 
 - name: Configure media services.
   ansible.builtin.import_playbook: media.yml
-
-- name: Configure docker services.
-  ansible.builtin.import_playbook: services.yml
 
 - name: Configure UPS management.
   ansible.builtin.import_playbook: ups.yml

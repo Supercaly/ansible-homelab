@@ -1,0 +1,32 @@
+---
+proxmox_host: altair
+proxmox_kvm:
+  vmid: 1031
+  name: "{{ inventory_hostname }}"
+  template_vmid: "{{ kvm_default_template_vmid }}"
+  template_name: "{{ kvm_default_template_name }}"
+  ciuser: "{{ kvm_default_user }}"
+  cipassword: "{{ kvm_default_password }}"
+  sshkeys: "{{ kvm_default_pubkey }}"
+  cpu: "host"
+  cores: 4
+  memory: 8192
+  ipconfig:
+    ipconfig0: >-
+      ip={{
+        (interfaces.lan.ip4.address ~ '/' ~ interfaces.lan.ip4.prefix) |
+        ansible.utils.ipaddr('host/prefix')
+      }},gw={{
+        network.gw4
+      }}
+  scsi:
+    scsi0:
+      storage: "{{ kvm_default_disk_storage }}"
+      size: 40
+  rng0: "/dev/urandom"
+  nameservers: "{{ dns.servers | join(',') }}"
+  searchdomains: "{{ dns.search_domains | join(',') }}"
+  onboot: true
+  startup: "order=31"
+  tags:
+    - "docker"
