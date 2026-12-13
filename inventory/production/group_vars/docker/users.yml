@@ -1,8 +1,8 @@
 ---
-system_groups__host:
+system_groups__docker:
   - name: "docker"
 
-system_users__host:
+system_users__docker:
   # Ensure admin user can access docker
   - name: "lorenzo"
     groups:
