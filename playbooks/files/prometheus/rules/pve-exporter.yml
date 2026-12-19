@@ -23,23 +23,34 @@ groups:
         summary: PVE guest down ({{ $labels.name }} on {{ $labels.hostname }})
         description: "Proxmox VE guest {{ $labels.name }} ({{ $labels.id }}) is not running.\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
 
-    - alert: PveHighCpuUsage
-      expr: 'pve_cpu_usage_ratio * 100 > 90'
-      for: 5m
+    # LXC guests only: node_exporter inside an LXC sees the host's memory and CPU, while the
+    # PVE values come from the container cgroup. VMs and hosts are covered by node-exporter.yml.
+    - alert: PveLxcHighMemoryUsage
+      expr: '((pve_memory_usage_bytes / pve_memory_size_bytes) * on(id, instance) group_left(name) pve_guest_info{type="lxc"} > .85) and on(id, instance) pve_up == 1'
+      for: 10m
       labels:
         severity: warning
       annotations:
-        summary: PVE high CPU usage ({{ $labels.hostname }})
-        description: "Proxmox VE CPU usage is above 90% on {{ $labels.id }}. Current value: {{ $value | printf \"%.2f\" }}%\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+        summary: LXC high memory usage ({{ $labels.name }})
+        description: "LXC {{ $labels.name }} memory usage is above 85%.\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
 
-    - alert: PveHighMemoryUsage
-      expr: 'pve_memory_usage_bytes / pve_memory_size_bytes * 100 > 90 and pve_memory_size_bytes > 0'
-      for: 5m
+    - alert: PveLxcOutOfMemory
+      expr: '((pve_memory_usage_bytes / pve_memory_size_bytes) * on(id, instance) group_left(name) pve_guest_info{type="lxc"} > .90) and on(id, instance) pve_up == 1'
+      for: 2m
       labels:
         severity: warning
       annotations:
-        summary: PVE high memory usage ({{ $labels.hostname }})
-        description: "Proxmox VE memory usage is above 90% on {{ $labels.id }}. Current value: {{ $value | printf \"%.2f\" }}%\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+        summary: LXC out of memory ({{ $labels.name }})
+        description: "LXC {{ $labels.name }} memory usage is above 90%.\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+    - alert: PveLxcHighCpuLoad
+      expr: '((pve_cpu_usage_ratio) * on(id, instance) group_left(name) pve_guest_info{type="lxc"} > .80) and on(id, instance) pve_up == 1'
+      for: 10m
+      labels:
+        severity: warning
+      annotations:
+        summary: LXC high CPU load ({{ $labels.name }})
+        description: "LXC {{ $labels.name }} CPU usage is above 80%.\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
 
     - alert: PveStorageFillingUp
       expr: 'pve_disk_usage_bytes{id=~"storage/.*"} / pve_disk_size_bytes{id=~"storage/.*"} * 100 > 80 and pve_disk_size_bytes{id=~"storage/.*"} > 0'
@@ -67,4 +78,3 @@ groups:
       annotations:
         summary: PVE guest not backed up ({{ $labels.hostname }})
         description: "{{ $value }} Proxmox VE guest(s) are not covered by any backup job.\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
-

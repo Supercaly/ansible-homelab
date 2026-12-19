@@ -3,6 +3,10 @@
 groups:
 - name: NodeExporter
   rules:
+    # Memory and CPU rules exclude LXC guests (`unless ... pve_guest_info{type="lxc"}`):
+    # node_exporter inside an LXC reads the host's /proc/meminfo and /proc/stat (lxcfs is
+    # lost in the systemd sandbox), so they would report the host's values. LXC guests are
+    # covered by the PveLxc* rules in pve-exporter.yml.
     - alert: HostRebootRequired
       expr: 'node_reboot_required > 0'
       labels:
@@ -11,8 +15,17 @@ groups:
         summary: Host reboot required ({{ $labels.hostname }})
         description: "Node {{ $labels.hostname }} requires a reboot.\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
 
+    - alert: HostHighMemoryUsage
+      expr: '(node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < .15) unless on(hostname) label_replace(pve_guest_info{type="lxc"}, "hostname", "$1", "name", "(.*)")'
+      for: 10m
+      labels:
+        severity: warning
+      annotations:
+        summary: Host high memory usage ({{ $labels.hostname }})
+        description: "Node memory usage is sustained above 85% (< 15% available)\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
     - alert: HostOutOfMemory
-      expr: '(node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < .10)'
+      expr: '(node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < .10) unless on(hostname) label_replace(pve_guest_info{type="lxc"}, "hostname", "$1", "name", "(.*)")'
       for: 2m
       labels:
         severity: warning
@@ -124,7 +137,7 @@ groups:
         description: "Disk latency is growing (write operations > 100ms)\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
 
     - alert: HostHighCpuLoad
-      expr: '1 - (avg without (cpu) (rate(node_cpu_seconds_total{mode="idle"}[5m]))) > .80'
+      expr: '1 - (avg without (cpu) (rate(node_cpu_seconds_total{mode="idle"}[5m]))) > .80 unless on(hostname) label_replace(pve_guest_info{type="lxc"}, "hostname", "$1", "name", "(.*)")'
       for: 10m
       labels:
         severity: warning

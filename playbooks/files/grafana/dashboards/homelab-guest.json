@@ -394,7 +394,7 @@
       },
       "targets": [
         {
-          "expr": "max((pve_cpu_usage_ratio * 100) * on(id, instance) group_left(name) pve_guest_info{name=\"$guest\"})",
+          "expr": "max((pve_cpu_usage_ratio * 100) * on(id, instance) group_left(name) pve_guest_info{name=\"$guest\",type=\"lxc\"}) or 100 * (1 - avg(rate(node_cpu_seconds_total{hostname=\"$guest\",mode=\"idle\"}[$__rate_interval])))",
           "instant": false,
           "legendFormat": "CPU",
           "range": true,
@@ -461,7 +461,7 @@
       },
       "targets": [
         {
-          "expr": "max((pve_memory_usage_bytes) * on(id, instance) group_left(name) pve_guest_info{name=\"$guest\"})",
+          "expr": "max(pve_memory_usage_bytes * on(id, instance) group_left(name) pve_guest_info{name=\"$guest\",type=\"lxc\"}) or max(node_memory_MemTotal_bytes{hostname=\"$guest\"} - node_memory_MemAvailable_bytes{hostname=\"$guest\"})",
           "instant": false,
           "legendFormat": "Used",
           "range": true,
@@ -472,9 +472,9 @@
           }
         },
         {
-          "expr": "max((pve_memory_size_bytes) * on(id, instance) group_left(name) pve_guest_info{name=\"$guest\"})",
+          "expr": "max(pve_memory_size_bytes * on(id, instance) group_left(name) pve_guest_info{name=\"$guest\",type=\"lxc\"}) or max(node_memory_MemTotal_bytes{hostname=\"$guest\"})",
           "instant": false,
-          "legendFormat": "Allocated",
+          "legendFormat": "Total",
           "range": true,
           "refId": "B",
           "datasource": {
@@ -508,7 +508,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Allocated"
+              "options": "Total"
             },
             "properties": [
               {
@@ -561,7 +561,7 @@
       },
       "targets": [
         {
-          "expr": "8 * max((rate(pve_network_receive_bytes[$__rate_interval])) * on(id, instance) group_left(name) pve_guest_info{name=\"$guest\"})",
+          "expr": "8 * sum(rate(node_network_receive_bytes_total{hostname=\"$guest\",device!~\"lo|veth.*|br-.*|docker.*|virbr.*\"}[$__rate_interval]))",
           "instant": false,
           "legendFormat": "rx",
           "range": true,
@@ -572,7 +572,7 @@
           }
         },
         {
-          "expr": "8 * max((rate(pve_network_transmit_bytes[$__rate_interval])) * on(id, instance) group_left(name) pve_guest_info{name=\"$guest\"})",
+          "expr": "8 * sum(rate(node_network_transmit_bytes_total{hostname=\"$guest\",device!~\"lo|veth.*|br-.*|docker.*|virbr.*\"}[$__rate_interval]))",
           "instant": false,
           "legendFormat": "tx",
           "range": true,
@@ -650,7 +650,7 @@
       },
       "targets": [
         {
-          "expr": "max((rate(pve_disk_read_bytes[$__rate_interval])) * on(id, instance) group_left(name) pve_guest_info{name=\"$guest\"})",
+          "expr": "sum(rate(pve_disk_read_bytes[$__rate_interval]) * on(id, instance) group_left(name) pve_guest_info{name=\"$guest\",type=\"lxc\"}) or sum(rate(node_disk_read_bytes_total{hostname=\"$guest\",device!~\"loop.*|dm-.*|sr.*\"}[$__rate_interval]))",
           "instant": false,
           "legendFormat": "read",
           "range": true,
@@ -661,7 +661,7 @@
           }
         },
         {
-          "expr": "max((rate(pve_disk_write_bytes[$__rate_interval])) * on(id, instance) group_left(name) pve_guest_info{name=\"$guest\"})",
+          "expr": "sum(rate(pve_disk_write_bytes[$__rate_interval]) * on(id, instance) group_left(name) pve_guest_info{name=\"$guest\",type=\"lxc\"}) or sum(rate(node_disk_written_bytes_total{hostname=\"$guest\",device!~\"loop.*|dm-.*|sr.*\"}[$__rate_interval]))",
           "instant": false,
           "legendFormat": "write",
           "range": true,
@@ -726,7 +726,7 @@
     {
       "id": 10,
       "type": "timeseries",
-      "title": "Root disk (LXC only)",
+      "title": "Root disk",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -739,7 +739,7 @@
       },
       "targets": [
         {
-          "expr": "max((pve_disk_usage_bytes) * on(id, instance) group_left(name) pve_guest_info{name=\"$guest\"})",
+          "expr": "max(node_filesystem_size_bytes{hostname=\"$guest\",mountpoint=\"/\"} - node_filesystem_avail_bytes{hostname=\"$guest\",mountpoint=\"/\"})",
           "instant": false,
           "legendFormat": "Used",
           "range": true,
@@ -750,7 +750,7 @@
           }
         },
         {
-          "expr": "max((pve_disk_size_bytes) * on(id, instance) group_left(name) pve_guest_info{name=\"$guest\"})",
+          "expr": "max(node_filesystem_size_bytes{hostname=\"$guest\",mountpoint=\"/\"})",
           "instant": false,
           "legendFormat": "Total",
           "range": true,

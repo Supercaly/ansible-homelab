@@ -390,7 +390,7 @@
           }
         },
         {
-          "expr": "sum by (id) (pve_memory_usage_bytes{instance=\"$instance\",template!=\"1\"} / pve_memory_size_bytes and on (id, instance) pve_guest_info and on (id) pve_up==1)",
+          "expr": "sum by (id) ((1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * on(hostname) group_left(id) label_replace(pve_guest_info{instance=\"$instance\",type=\"qemu\"}, \"hostname\", \"$1\", \"name\", \"(.*)\")) or sum by (id) (pve_memory_usage_bytes{instance=\"$instance\",template!=\"1\"} / pve_memory_size_bytes and on(id, instance) pve_guest_info{type=\"lxc\"} and on(id) pve_up == 1)",
           "format": "table",
           "instant": true,
           "range": false,
@@ -1224,7 +1224,7 @@
       },
       "targets": [
         {
-          "expr": "((pve_cpu_usage_ratio{instance=\"$instance\"} / pve_cpu_usage_limit) * on(id, instance) group_left(name, type) pve_guest_info) and on(id, instance) pve_up == 1",
+          "expr": "((1 - avg by (hostname) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))) * on(hostname) group_left(name, type) label_replace(pve_guest_info{instance=\"$instance\",type=\"qemu\"}, \"hostname\", \"$1\", \"name\", \"(.*)\")) or (((pve_cpu_usage_ratio{instance=\"$instance\"} / pve_cpu_usage_limit) * on(id, instance) group_left(name, type) pve_guest_info{type=\"lxc\"}) and on(id, instance) pve_up == 1)",
           "format": "time_series",
           "legendFormat": "{{name}} ({{type}})",
           "refId": "A",
@@ -1327,7 +1327,7 @@
       },
       "targets": [
         {
-          "expr": "(pve_memory_usage_bytes{instance=\"$instance\"} / pve_memory_size_bytes * on(id, instance) group_left(name, type) pve_guest_info) and on(id, instance) pve_up == 1",
+          "expr": "((1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * on(hostname) group_left(name, type) label_replace(pve_guest_info{instance=\"$instance\",type=\"qemu\"}, \"hostname\", \"$1\", \"name\", \"(.*)\")) or ((pve_memory_usage_bytes{instance=\"$instance\"} / pve_memory_size_bytes * on(id, instance) group_left(name, type) pve_guest_info{type=\"lxc\"}) and on(id, instance) pve_up == 1)",
           "format": "time_series",
           "legendFormat": "{{name}} ({{type}})",
           "refId": "A",
