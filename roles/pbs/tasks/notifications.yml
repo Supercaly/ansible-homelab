@@ -1,0 +1,20 @@
+---
+# The targets must exist before the matchers that use them.
+- name: Manage notification targets.
+  ansible.builtin.include_tasks: manage_objects.yml
+  vars:
+    __pbs_type: notification endpoint smtp
+    __pbs_objects: "{{ pbs_notification_targets }}"
+    __pbs_item_key: name
+    __pbs_list_key: name
+    __pbs_secret_keys: [password]
+    __pbs_update_secrets: "{{ pbs_notification_update_passwords }}"
+    __pbs_no_log: true
+
+- name: Manage notification matchers.
+  ansible.builtin.include_tasks: manage_objects.yml
+  vars:
+    __pbs_type: notification matcher
+    __pbs_objects: "{{ pbs_notification_matchers }}"
+    __pbs_item_key: name
+    __pbs_list_key: name

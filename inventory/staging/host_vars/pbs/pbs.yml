@@ -1,0 +1,46 @@
+---
+pbs_domain: "pbs.{{ network.domain }}"
+
+# The datastore lives in the disk of the container.
+pbs_datastores:
+  - name: "{{ pbs_datastore }}"
+    path: "/var/lib/datastore/{{ pbs_datastore }}"
+    options:
+      comment: "Backups of the Proxmox VE hosts"
+
+pbs_users:
+  - name: "{{ pbs_pve_user }}"
+    password: "{{ pbs_pve_password }}"
+    options:
+      comment: "Backups of the Proxmox VE hosts"
+  - name: "root@pam"
+
+pbs_acls:
+  - path: "/datastore/{{ pbs_datastore }}"
+    role: "DatastoreBackup"
+    auth_id: "{{ pbs_pve_user }}"
+  - path: "/"
+    role: "Admin"
+    auth_id: "root@pam"
+
+pbs_notification_targets:
+  - name: "smtp"
+    options:
+      server: "{{ smtp_host }}"
+      port: "{{ smtp_port }}"
+      mode: "insecure"
+      from-address: "{{ smtp_from }}"
+      mailto:
+        - "{{ smtp_to }}"
+      author: "PBS"
+
+pbs_notification_matchers:
+  - name: "default-matcher"
+    options:
+      match-severity:
+        - "warning"
+        - "error"
+      match-field: null
+      invert-match: null
+      target:
+        - "smtp"

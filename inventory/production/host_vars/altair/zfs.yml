@@ -19,13 +19,28 @@ zfs_pools:
       atime: "off"
 
 zfs_filesystems:
-  # Backups datasets
+  # Backups dataset
   - name: "tank/backup"
     owner: "backup"
     group: "backup"
     mode: "2775"
     properties:
       mountpoint: "/tank/backup"
+  # Vaultwarden backups
+  - name: "tank/backup/vaultwarden"
+    owner: "backup"
+    group: "backup"
+    mode: "2775"
+    properties:
+      mountpoint: "/tank/backup/vaultwarden"
+  # Proxmox Backup Server dataset
+  - name: "tank/pbs"
+    owner: "backup"
+    group: "backup"
+    mode: "2750"
+    properties:
+      mountpoint: "/tank/pbs"
+      quota: "500G"
   # Media dataset
   - name: "tank/media"
     owner: "media"

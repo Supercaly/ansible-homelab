@@ -1,0 +1,8 @@
+---
+- name: Configure backup servers.
+  hosts: backup
+  become: true
+  gather_facts: false
+  roles:
+    - role: pbs
+      tags: pbs

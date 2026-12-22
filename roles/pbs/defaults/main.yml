@@ -1,0 +1,104 @@
+---
+# APT repository. The no-subscription repository is used by default.
+pbs_apt_url: "http://download.proxmox.com/debian/pbs"
+pbs_apt_suites: "{{ ansible_facts['distribution_release'] }}"
+pbs_apt_components: "pbs-no-subscription"
+pbs_apt_gpg_key: "https://enterprise.proxmox.com/debian/proxmox-archive-keyring-{{ ansible_facts['distribution_release'] }}.gpg"
+pbs_apt_key_path: "/usr/share/keyrings/proxmox-archive-keyring.gpg"
+
+pbs_packages:
+  - proxmox-backup-server
+
+pbs_services:
+  - proxmox-backup
+  - proxmox-backup-proxy
+
+# Units installed by the dependencies of the package (ZFS) that cannot work in a
+# container, because it has no ZFS kernel module. They are masked only in LXC
+# containers, so they do not show up as failed.
+pbs_masked_services:
+  - zfs-mount.service
+  - zfs-share.service
+  - zfs-zed.service
+
+# Datastores. `name` and `path` are required, `options` maps `proxmox-backup-manager
+# datastore create|update` options (kebab-case) to values.
+#
+#   pbs_datastores:
+#     - name: main
+#       path: /mnt/datastore/main
+#       options:
+#         comment: Main datastore
+#         gc-schedule: "sat 03:00"
+pbs_datastores: []
+
+# Users of the `pbs` realm. `name` is the full user id (e.g. `pve-host1@pbs`).
+# The password is only set when the user is created, unless
+# `pbs_users_update_passwords` is true.
+#
+#   pbs_users:
+#     - name: pve-host1@pbs
+#       password: "{{ vault_pbs_password }}"
+#       options:
+#         comment: Backups of host1
+pbs_users: []
+pbs_users_update_passwords: false
+
+# Permissions. `auth_id` is a user or an API token.
+#
+#   pbs_acls:
+#     - path: /datastore/main
+#       role: DatastoreBackup
+#       auth_id: pve-host1@pbs
+pbs_acls: []
+
+# Prune and verify jobs. `id` is required, `options` maps `proxmox-backup-manager
+# prune-job|verify-job create|update` options (kebab-case) to values.
+#
+#   pbs_prune_jobs:
+#     - id: main-prune
+#       options:
+#         store: main
+#         schedule: "daily"
+#         keep-daily: 7
+#         keep-weekly: 4
+#   pbs_verify_jobs:
+#     - id: main-verify
+#       options:
+#         store: main
+#         schedule: "weekly"
+#         ignore-verified: true
+pbs_prune_jobs: []
+pbs_verify_jobs: []
+
+# Notifications. Targets are SMTP servers (`proxmox-backup-manager notification
+# endpoint smtp`): `name` is required, `options` maps the options of
+# `create|update` (kebab-case) and `password` is a secret, only set when the
+# target is created unless `pbs_notification_update_passwords` is true.
+# Matchers (`notification matcher`) choose which notifications go to which
+# targets. In `options` a list repeats the option and null deletes the property.
+#
+# Without a matcher, the builtin `default-matcher` sends all the notifications
+# except the successful prune jobs to the mailbox of `root@pam`, which needs a
+# mail server in the host. Defining it here changes it.
+#
+#   pbs_notification_targets:
+#     - name: smtp
+#       password: "{{ vault_smtp_password }}"
+#       options:
+#         server: mail.example.com
+#         port: 587
+#         mode: starttls
+#         username: alerts@example.com
+#         from-address: alerts@example.com
+#         mailto: [admin@example.com]
+#   pbs_notification_matchers:
+#     - name: default-matcher
+#       options:
+#         match-severity: [warning, error]
+#         match-field: null
+#         invert-match: null
+#         target: [smtp]
+pbs_notification_targets: []
+pbs_notification_update_passwords: false
+pbs_notification_matchers: []

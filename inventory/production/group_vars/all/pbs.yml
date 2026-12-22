@@ -1,0 +1,26 @@
+---
+# Proxmox Backup Server, shared by the server and the Proxmox VE hosts.
+pbs_datastore: "main"
+
+# Name of the storage in the Proxmox VE hosts.
+pbs_storage_name: "pbs"
+
+# User of the Proxmox VE hosts, shared by all of them: a backup group belongs to the
+# user that created it, so with a user for each host a guest moved to another host
+# could not be backed up any more.
+pbs_pve_user: "pve@pbs"
+pbs_pve_password: "{{ vault_pbs_pve_password }}"
+
+# Certificate fingerprint of the server, printed at the end of the `pbs` role.
+# It is public, so it is not in the vault. Until it is set, the storage is not
+# added to the Proxmox VE hosts.
+pbs_fingerprint: "7e:7d:19:af:43:31:e2:31:65:09:2c:58:17:2a:c9:79:fe:d2:43:9f:12:42:bb:af:f0:d1:59:8c:7e:03:23:eb"
+
+# Client-side encryption key of the backups, the same for all the Proxmox VE hosts.
+# Leave it empty to disable the encryption. Without the key the backups cannot be
+# restored: keep a copy outside of the repository.
+# To create it, once and before the first backup, on a host with
+# `proxmox-backup-client`, then store the printed JSON in `vault_pbs_encryption_key`
+# as a single-quoted string and delete the file:
+#   proxmox-backup-client key create --kdf none /tmp/pbs-key.json
+pbs_encryption_key: "{{ vault_pbs_encryption_key }}"

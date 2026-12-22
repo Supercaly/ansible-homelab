@@ -1,0 +1,78 @@
+---
+# Create and update objects managed with `proxmox-backup-manager <type>`.
+#
+# Parameters:
+#   __pbs_type            Sub-command (datastore, user, prune-job, verify-job,
+#                         `notification matcher`), may have several words.
+#   __pbs_objects         List of objects, each with an identifier and an optional
+#                         `options` dictionary (kebab-case CLI options).
+#   __pbs_item_key        Key of the identifier in the objects.
+#   __pbs_list_key        Key of the identifier in `proxmox-backup-manager <type> list`.
+#   __pbs_positional_keys Keys of the objects passed as positional arguments on create.
+#   __pbs_secret_keys     Keys of the objects passed as options on create (and on
+#                         update when `__pbs_update_secrets` is true), never compared.
+#
+# In `options`, a list repeats the option and None deletes the property on update.
+- name: List objects of type {{ __pbs_type }}
+  ansible.builtin.command:
+    argv: "{{ ['proxmox-backup-manager'] + __pbs_type.split() + ['list', '--output-format', 'json'] }}"
+  register: __pbs_list
+  changed_when: false
+
+- name: Index existing objects of type {{ __pbs_type }}
+  ansible.builtin.set_fact:
+    __pbs_current: >-
+      {{
+        dict(
+          __pbs_list.stdout | from_json | map(attribute=__pbs_list_key) |
+          zip(__pbs_list.stdout | from_json)
+        )
+      }}
+
+- name: Create objects of type {{ __pbs_type }}
+  ansible.builtin.command:
+    argv: >-
+      {{
+        ['proxmox-backup-manager'] + __pbs_type.split() + ['create', __pbs_obj[__pbs_item_key]] +
+        (__pbs_positional_keys | default([]) | map('extract', __pbs_obj) | list) +
+        (
+          (__pbs_obj.options | default({})) |
+          combine(__pbs_secrets) |
+          pbs_cli_args
+        )
+      }}
+  loop: "{{ __pbs_objects | rejectattr(__pbs_item_key, 'in', __pbs_current) | list }}"
+  loop_control:
+    loop_var: __pbs_obj
+    label: "{{ __pbs_obj[__pbs_item_key] }}"
+  vars:
+    __pbs_secret_present: "{{ __pbs_secret_keys | default([]) | select('in', __pbs_obj) | list }}"
+    __pbs_secrets: "{{ dict(__pbs_secret_present | zip(__pbs_secret_present | map('extract', __pbs_obj))) }}"
+  no_log: "{{ __pbs_no_log | default(false) }}"
+  changed_when: true
+
+- name: Update objects of type {{ __pbs_type }}
+  ansible.builtin.command:
+    argv: >-
+      {{
+        ['proxmox-backup-manager'] + __pbs_type.split() + ['update', __pbs_obj[__pbs_item_key]] +
+        (__pbs_changed | pbs_cli_args) +
+        (__pbs_deleted | pbs_delete_args)
+      }}
+  loop: "{{ __pbs_objects | selectattr(__pbs_item_key, 'in', __pbs_current) | list }}"
+  loop_control:
+    loop_var: __pbs_obj
+    label: "{{ __pbs_obj[__pbs_item_key] }}"
+  vars:
+    __pbs_secret_present: "{{ __pbs_secret_keys | default([]) | select('in', __pbs_obj) | list }}"
+    __pbs_secrets: "{{ dict(__pbs_secret_present | zip(__pbs_secret_present | map('extract', __pbs_obj))) }}"
+    __pbs_desired: >-
+      {{
+        (__pbs_obj.options | default({})) |
+        combine(__pbs_secrets if (__pbs_update_secrets | default(false) | bool) else {})
+      }}
+    __pbs_changed: "{{ __pbs_desired | pbs_changed_options(__pbs_current[__pbs_obj[__pbs_item_key]]) }}"
+    __pbs_deleted: "{{ __pbs_desired | pbs_deleted_options(__pbs_current[__pbs_obj[__pbs_item_key]]) }}"
+  when: __pbs_changed | length > 0 or __pbs_deleted | length > 0
+  no_log: "{{ __pbs_no_log | default(false) }}"
+  changed_when: true

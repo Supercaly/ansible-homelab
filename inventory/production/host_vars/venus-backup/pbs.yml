@@ -1,0 +1,76 @@
+---
+pbs_domain: "pbs.{{ network.domain }}"
+
+pbs_datastores:
+  - name: "{{ pbs_datastore }}"
+    path: "/mnt/datastore/{{ pbs_datastore }}"
+    options:
+      comment: "Backups of the Proxmox VE hosts"
+      # Frees the space of the pruned backups.
+      gc-schedule: "sat 07:00"
+
+# The user of the Proxmox VE hosts, see `group_vars/all/pbs.yml`.
+pbs_users:
+  - name: "{{ pbs_pve_user }}"
+    password: "{{ pbs_pve_password }}"
+    options:
+      comment: "Backups of the Proxmox VE hosts"
+  # Linux user, authenticated by PAM: it must exist in PBS to get permissions.
+  - name: "lorenzo@pam"
+
+pbs_acls:
+  - path: "/datastore/{{ pbs_datastore }}"
+    role: "DatastoreBackup"
+    auth_id: "{{ pbs_pve_user }}"
+  # Administration from the web interface with the Linux user.
+  - path: "/"
+    role: "Admin"
+    auth_id: "lorenzo@pam"
+
+# Schedules, one after the other: the backups of the Proxmox VE hosts run at
+# night, then prune (daily 06:00), garbage collection (saturday 07:00) and
+# verify (sunday 08:00).
+pbs_prune_jobs:
+  - id: "main-prune"
+    options:
+      store: "{{ pbs_datastore }}"
+      schedule: "06:00"
+      # The last backups are always kept, e.g. the manual ones.
+      keep-last: 3
+      keep-daily: 7
+      keep-weekly: 4
+      keep-monthly: 12
+
+pbs_verify_jobs:
+  - id: "main-verify"
+    options:
+      store: "{{ pbs_datastore }}"
+      schedule: "sun 08:00"
+      # Verify every backup once, and again after 30 days.
+      ignore-verified: true
+      outdated-after: 30
+
+# Only warnings and errors are sent.
+pbs_notification_targets:
+  - name: "smtp"
+    password: "{{ smtp_password }}"
+    options:
+      server: "{{ smtp_host }}"
+      port: "{{ smtp_port }}"
+      mode: "starttls"
+      username: "{{ smtp_username }}"
+      from-address: "{{ smtp_from }}"
+      mailto:
+        - "{{ smtp_to }}"
+      author: "PBS {{ inventory_hostname }}"
+
+pbs_notification_matchers:
+  - name: "default-matcher"
+    options:
+      match-severity:
+        - "warning"
+        - "error"
+      match-field: null
+      invert-match: null
+      target:
+        - "smtp"

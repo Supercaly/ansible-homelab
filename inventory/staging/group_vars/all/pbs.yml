@@ -1,0 +1,18 @@
+---
+pbs_datastore: "main"
+
+# Name of the storage in the Proxmox VE hosts.
+pbs_storage_name: "pbs"
+
+# User of the Proxmox VE hosts, shared by all of them: a backup group belongs to the
+# user that created it, so with a user for each host a guest moved to another host
+# could not be backed up any more.
+pbs_pve_user: "pve@pbs"
+pbs_pve_password: "{{ vault_pbs_pve_password }}"
+
+# Certificate fingerprint of the server.
+# Until it is set, the storage is not added to the Proxmox VE hosts.
+pbs_fingerprint: "f9:42:ef:4e:89:03:f7:99:60:72:55:df:c9:16:80:3a:c9:92:95:00:f1:5c:da:75:fa:b4:b5:41:50:64:11:7b"
+
+# Client-side encryption key of the backups. Empty: no encryption in staging.
+pbs_encryption_key: ""
