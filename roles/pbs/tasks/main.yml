@@ -1,0 +1,29 @@
+---
+- name: Check the distribution is supported.
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['distribution'] == 'Debian'
+      - ansible_facts['distribution_release'] == 'trixie'
+    quiet: true
+    fail_msg: The pbs role supports only Debian 13 (trixie).
+
+- name: Set up the repository.
+  ansible.builtin.import_tasks: repository.yml
+
+- name: Install Proxmox Backup Server.
+  ansible.builtin.import_tasks: install.yml
+
+- name: Configure datastores.
+  ansible.builtin.import_tasks: datastores.yml
+
+- name: Configure users and permissions.
+  ansible.builtin.import_tasks: access.yml
+
+- name: Configure prune and verify jobs.
+  ansible.builtin.import_tasks: jobs.yml
+
+- name: Configure notifications.
+  ansible.builtin.import_tasks: notifications.yml
+
+- name: Show the certificate fingerprint.
+  ansible.builtin.import_tasks: fingerprint.yml

@@ -1,0 +1,41 @@
+---
+- name: Manage users.
+  ansible.builtin.include_tasks: manage_objects.yml
+  vars:
+    __pbs_type: user
+    __pbs_objects: "{{ pbs_users }}"
+    __pbs_item_key: name
+    __pbs_list_key: userid
+    __pbs_secret_keys: [password]
+    __pbs_update_secrets: "{{ pbs_users_update_passwords }}"
+    __pbs_no_log: true
+
+- name: List permissions.
+  ansible.builtin.command:
+    argv: [proxmox-backup-manager, acl, list, --output-format, json]
+  register: __pbs_acl_list
+  changed_when: false
+
+# `acl update` sets the role of the user on the path, so it is safe to repeat,
+# but it is only run when the permission is missing to keep the run idempotent.
+- name: Set permissions.
+  ansible.builtin.command:
+    argv:
+      - proxmox-backup-manager
+      - acl
+      - update
+      - "{{ __pbs_acl.path | ansible.builtin.mandatory }}"
+      - "{{ __pbs_acl.role | ansible.builtin.mandatory }}"
+      - --auth-id
+      - "{{ __pbs_acl.auth_id | ansible.builtin.mandatory }}"
+  loop: "{{ pbs_acls }}"
+  loop_control:
+    loop_var: __pbs_acl
+    label: "{{ __pbs_acl.auth_id }} {{ __pbs_acl.role }} {{ __pbs_acl.path }}"
+  when: >-
+    __pbs_acl_list.stdout | from_json |
+    selectattr('path', 'equalto', __pbs_acl.path) |
+    selectattr('ugid', 'equalto', __pbs_acl.auth_id) |
+    selectattr('roleid', 'equalto', __pbs_acl.role) |
+    list | length == 0
+  changed_when: true

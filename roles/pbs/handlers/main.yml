@@ -1,0 +1,4 @@
+---
+- name: pbs_update_apt_cache # noqa: name[casing]
+  ansible.builtin.apt:
+    update_cache: true

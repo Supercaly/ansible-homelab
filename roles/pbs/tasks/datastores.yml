@@ -1,0 +1,21 @@
+---
+- name: Ensure datastore directories exist.
+  ansible.builtin.file:
+    path: "{{ __pbs_datastore.path | ansible.builtin.mandatory }}"
+    state: directory
+    owner: backup
+    group: backup
+    mode: "0755"
+  loop: "{{ pbs_datastores }}"
+  loop_control:
+    loop_var: __pbs_datastore
+    label: "{{ __pbs_datastore.name }}"
+
+- name: Manage datastores.
+  ansible.builtin.include_tasks: manage_objects.yml
+  vars:
+    __pbs_type: datastore
+    __pbs_objects: "{{ pbs_datastores }}"
+    __pbs_item_key: name
+    __pbs_list_key: name
+    __pbs_positional_keys: [path]

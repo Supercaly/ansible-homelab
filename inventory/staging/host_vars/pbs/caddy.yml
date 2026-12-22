@@ -1,0 +1,15 @@
+---
+caddy_sites__host:
+  - name: "pbs"
+    content: |
+        https://{{ pbs_domain }} {
+          import logging "pbs.log"
+          import encode
+          import private
+
+          reverse_proxy "{{ interfaces.lan.ip4.address }}:8007" {
+            transport http {
+              tls_insecure_skip_verify
+            }
+          }
+        }

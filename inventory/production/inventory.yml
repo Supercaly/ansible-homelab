@@ -20,6 +20,7 @@ all:
         neptune-metrics:
         uranus-dashboard:
         saturn-media:
+        venus-backup:
     kvm:
       hosts:
         earth-docker:
@@ -73,6 +74,11 @@ all:
     nut_exporter:
       hosts:
         earth-docker:
+
+    # Backup servers (Proxmox Backup Server)
+    backup:
+      hosts:
+        venus-backup:
 
     # Media servers
     media:

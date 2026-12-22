@@ -19,6 +19,7 @@ all:
         grafana:
         jellyfin:
         prometheus:
+        pbs:
     kvm:
       hosts:
         docker:
@@ -65,6 +66,11 @@ all:
     nut_exporter:
       hosts:
         docker:
+
+    # Backup servers (Proxmox Backup Server)
+    backup:
+      hosts:
+        pbs:
 
     # Media servers
     media:

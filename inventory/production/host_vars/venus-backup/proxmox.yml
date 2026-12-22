@@ -1,0 +1,52 @@
+---
+proxmox_host: altair
+proxmox_lxc:
+  vmid: 1070
+  hostname: "{{ inventory_hostname }}"
+  password: "{{ lxc_default_password }}"
+  hookscript: "{{ lxc_default_hookscript }}"
+  pubkey: "{{ lxc_default_pubkey }}"
+  template:
+    name: "debian-13-standard_13.6-1_amd64.tar.zst"
+    timeout: "{{ lxc_default_template_timeout }}"
+    storage: "{{ lxc_default_template_storage }}"
+  disk_volume:
+    storage: "{{ lxc_default_disk_storage }}"
+    size: 10
+  mount_volumes:
+    mp0:
+      host_path: "/tank/pbs"
+      mountpoint: "/mnt/datastore"
+  cores: 2
+  memory: 2048
+  netif:
+    net0: >-
+      name={{ interfaces.lan.device }},ip={{
+        (interfaces.lan.ip4.address ~ '/' ~ interfaces.lan.ip4.prefix) |
+        ansible.utils.ipaddr('host/prefix')
+      }},gw={{
+        network.gw4
+      }},bridge=vmbr0
+  nameserver: "{{ dns.servers | join(',') }}"
+  searchdomain: "{{ dns.search_domains | join(',') }}"
+  onboot: true
+  startup: "order=70"
+  features:
+    - "keyctl=1"
+    - "nesting=1"
+  # Map the `backup` user and group (34) of the container to the ones of the
+  # host, which own the datastore dataset.
+  raw_config:
+    - "lxc.idmap: u 0 100000 34"
+    - "lxc.idmap: u 34 2010 1"
+    - "lxc.idmap: u 35 100035 65501"
+    - "lxc.idmap: g 0 100000 34"
+    - "lxc.idmap: g 34 2010 1"
+    - "lxc.idmap: g 35 100035 65501"
+  subuid:
+    - "root:2010:1"
+  subgid:
+    - "root:2010:1"
+  tags:
+    - "pve"
+    - "backup"

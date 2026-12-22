@@ -1,0 +1,16 @@
+---
+- name: Manage prune jobs.
+  ansible.builtin.include_tasks: manage_objects.yml
+  vars:
+    __pbs_type: prune-job
+    __pbs_objects: "{{ pbs_prune_jobs }}"
+    __pbs_item_key: id
+    __pbs_list_key: id
+
+- name: Manage verify jobs.
+  ansible.builtin.include_tasks: manage_objects.yml
+  vars:
+    __pbs_type: verify-job
+    __pbs_objects: "{{ pbs_verify_jobs }}"
+    __pbs_item_key: id
+    __pbs_list_key: id

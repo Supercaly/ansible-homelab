@@ -1,0 +1,29 @@
+---
+- name: Read the certificate information.
+  ansible.builtin.command:
+    argv: [proxmox-backup-manager, cert, info]
+  register: __pbs_cert_info
+  changed_when: false
+
+- name: Extract the certificate fingerprint.
+  ansible.builtin.set_fact:
+    __pbs_fingerprint: >-
+      {{
+        __pbs_cert_info.stdout |
+        ansible.builtin.regex_search('Fingerprint \(sha256\):\s*([0-9A-Fa-f:]+)', '\1') |
+        default([], true)
+      }}
+
+- name: Check the certificate fingerprint was found.
+  ansible.builtin.assert:
+    that: __pbs_fingerprint | length > 0
+    quiet: true
+    fail_msg: >-
+      The fingerprint was not found in the output of
+      `proxmox-backup-manager cert info`.
+
+# The fingerprint is needed by the Proxmox VE hosts to connect to the server
+# when the certificate is self-signed.
+- name: Show the certificate fingerprint.
+  ansible.builtin.debug:
+    msg: "Certificate fingerprint: {{ __pbs_fingerprint | first }}"

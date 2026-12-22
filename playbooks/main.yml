@@ -28,6 +28,9 @@
 - name: Configure shared storage services.
   ansible.builtin.import_playbook: storage.yml
 
+- name: Configure backup servers.
+  ansible.builtin.import_playbook: backup.yml
+
 - name: Configure networking services.
   ansible.builtin.import_playbook: networking.yml
 
