@@ -14,6 +14,8 @@
         pve_remove_old_kernels: false
     - role: pve_notifications
       tags: [notifications]
+    - role: pve_backup
+      tags: [backup]
 
 - name: Create Proxmox LXCs.
   hosts: hypervisor

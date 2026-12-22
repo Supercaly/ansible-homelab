@@ -11,6 +11,11 @@ pve_notifications_public:
     author: "Proxmox VE"
   - type: matcher
     name: default-matcher
+    # Everything is sent except the successful backups.
+    mode: all
+    invert-match: 1
+    match-field: exact:type=vzdump
+    match-severity: info
     target: smtp
 
 pve_notifications_private:
