@@ -1,0 +1,12 @@
+---
+pve_backup_jobs:
+  - id: "daily"
+    options:
+      comment: "Daily backup of all the guests"
+      schedule: "{{ pve_backup_schedule }}"
+      storage: "{{ pbs_storage_name }}"
+      mode: "snapshot"
+      all: true
+      exclude: [206, 9001]
+      enabled: true
+      notes-template: "{% raw %}Backup of {{guestname}} ({{vmid}}) from {{node}}{% endraw %}"

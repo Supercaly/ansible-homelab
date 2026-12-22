@@ -27,7 +27,8 @@ pve_acls:
 pve_pcie_passthrough_enabled: true
 pve_iommu_passthrough_mode: true
 
-pve_storages:
+# Storages of the host. The Proxmox Backup Server one is added below.
+pve_local_storages:
   - name: local
     type: dir
     path: /var/lib/vz
@@ -43,3 +44,6 @@ pve_storages:
       - rootdir
     vgname: pve
     thinpool: data
+
+# Proxmox Backup Server, see `group_vars/all/pbs.yml`.
+pve_storages: "{{ pve_local_storages + pbs_pve_storages }}"

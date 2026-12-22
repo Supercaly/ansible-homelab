@@ -1,0 +1,6 @@
+---
+- name: Test pve_backup role.
+  hosts: localhost
+  remote_user: root
+  roles:
+    - role: pve_backup

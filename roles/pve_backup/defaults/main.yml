@@ -1,0 +1,20 @@
+---
+# Scheduled backup jobs. The role owns them: jobs that are not listed here are
+# removed. When the list is empty the existing jobs are not touched.
+#
+# Each job has an `id` and an `options` dictionary with the parameters of the API
+# (see `pvesh usage /cluster/backup --command create`): booleans are sent as 1 and
+# 0 and lists are joined with commas. An option set to null is deleted from the job;
+# options that are not listed are left as they are.
+#
+#   pve_backup_jobs:
+#     - id: daily
+#       options:
+#         schedule: "02:00"
+#         storage: pbs
+#         mode: snapshot
+#         all: true
+#         exclude: [9000, 9001]
+#         enabled: true
+#         notes-template: "{% raw %}{{guestname}}{% endraw %}"
+pve_backup_jobs: []

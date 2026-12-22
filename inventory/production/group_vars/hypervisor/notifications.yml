@@ -12,6 +12,11 @@ pve_notifications_public:
     author: "PVE {{ inventory_hostname }}"
   - type: matcher
     name: default-matcher
+    # Everything is sent except the successful backups.
+    mode: all
+    invert-match: 1
+    match-field: exact:type=vzdump
+    match-severity: info
     target: mail-to-gmail
 
 pve_notifications_private:

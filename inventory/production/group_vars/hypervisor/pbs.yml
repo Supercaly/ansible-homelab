@@ -1,0 +1,21 @@
+---
+# Storage to add to `pve_storages` of the Proxmox VE hosts.
+# The encryption key is set only if `pbs_encryption_key` is not empty.
+pbs_pve_storages: >-
+  {{
+    [
+      {
+        'name': pbs_storage_name,
+        'type': 'pbs',
+        'server': pbs_server_address,
+        'datastore': pbs_datastore,
+        'username': pbs_pve_user,
+        'password': pbs_pve_password,
+        'fingerprint': pbs_fingerprint,
+        'content': ['backup'],
+      } | combine(
+        {'encryption_key': pbs_encryption_key}
+        if pbs_encryption_key | length > 0 else {}
+      )
+    ] if pbs_fingerprint | length > 0 else []
+  }}

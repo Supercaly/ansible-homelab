@@ -1,0 +1,7 @@
+---
+# Without jobs the ones that exist (e.g. created from the web interface) are not
+# touched.
+- name: Configure the backup jobs.
+  pve_backup_job:
+    jobs: "{{ pve_backup_jobs }}"
+  when: pve_backup_jobs | length > 0
