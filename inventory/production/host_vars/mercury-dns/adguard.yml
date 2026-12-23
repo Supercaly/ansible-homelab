@@ -1,6 +1,6 @@
 ---
 adguardhome_domain: "adguard.{{ network.domain }}"
-adguardhome_version: "v0.107.79"
+adguardhome_version: "v1.0.3"
 adguardhome_config:
   schema_version: 34
   http:
