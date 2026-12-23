@@ -7,7 +7,7 @@ proxmox_lxc:
   hookscript: "{{ lxc_default_hookscript }}"
   pubkey: "{{ lxc_default_pubkey }}"
   template:
-    name: "debian-13-standard_13.6-1_amd64.tar.zst"
+    name: "{{ lxc_default_template }}"
     timeout: "{{ lxc_default_template_timeout }}"
     storage: "{{ lxc_default_template_storage }}"
   disk_volume:

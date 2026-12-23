@@ -1,7 +1,7 @@
 ---
 lxc_default_password: "{{ vault_lxc_default_password }}"
 lxc_default_pubkey: "{{ controller_ssh_pubkey }}"
-lxc_default_template: "debian-12-standard_12.12-1_amd64.tar.zst"
+lxc_default_template: "debian-13-standard_13.6-1_amd64.tar.zst"
 lxc_default_template_timeout: 60
 lxc_default_hookscript: "lxc/hookscript.sh"
 
