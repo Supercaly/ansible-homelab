@@ -1,0 +1,240 @@
+---
+# Build Caddy (with plugins) on the control node, cross-compiling for the guest.
+# Everything lives under `caddy_build_dir`; only the final binary is kept
+# (`caddy_build_dir/out/caddy-<key>`), so an identical build is never repeated.
+#
+# Expects: __caddy_goos, __caddy_goarch (target, from the guest facts).
+# Provides: __caddy_version_resolved, __caddy_build_binary.
+
+- name: Build Caddy on the control node.
+  delegate_to: localhost
+  become: false
+  vars:
+    __caddy_build_out_dir: "{{ caddy_build_dir }}/out"
+  block:
+    - name: Detect control node OS.
+      ansible.builtin.command: uname -s
+      register: __caddy_local_uname_s
+      changed_when: false
+      check_mode: false
+
+    - name: Detect control node architecture.
+      ansible.builtin.command: uname -m
+      register: __caddy_local_uname_m
+      changed_when: false
+      check_mode: false
+
+    - name: Set control node platform facts.
+      ansible.builtin.set_fact:
+        __caddy_local_goos: "{{ __caddy_local_uname_s.stdout | trim | lower }}"
+        __caddy_local_goarch: >-
+          {{
+            {
+              'x86_64': 'amd64',
+              'amd64': 'amd64',
+              'aarch64': 'arm64',
+              'arm64': 'arm64'
+            }[__caddy_local_uname_m.stdout | trim | lower]
+          }}
+
+    - name: Fetch latest Caddy release from GitHub.
+      ansible.builtin.uri:
+        url: https://api.github.com/repos/caddyserver/caddy/releases/latest
+        return_content: true
+      register: __caddy_latest_release
+      check_mode: false
+      when: caddy_version | length == 0
+
+    - name: Set resolved Caddy version.
+      ansible.builtin.set_fact:
+        __caddy_version_resolved: "{{ caddy_version if caddy_version | length > 0 else __caddy_latest_release.json.tag_name }}"
+
+    - name: Set cached binary path.
+      ansible.builtin.set_fact:
+        __caddy_build_binary: >-
+          {{ __caddy_build_out_dir }}/caddy-{{ __caddy_version_resolved }}-{{ __caddy_goos }}-{{ __caddy_goarch }}-{{
+            caddy_plugins | sort | join(',') | hash('sha1') | truncate(12, true, '') }}
+
+    - name: Check for a cached Caddy build.
+      ansible.builtin.stat:
+        path: "{{ __caddy_build_binary }}"
+      register: __caddy_cached_binary
+
+    - name: Build Caddy with xcaddy.
+      when: (not __caddy_cached_binary.stat.exists or caddy_build_force | bool) and not ansible_check_mode
+      block:
+        - name: Ensure build directories exist.
+          ansible.builtin.file:
+            path: "{{ __caddy_dir }}"
+            state: directory
+            mode: "0700"
+          loop:
+            - "{{ caddy_build_dir }}"
+            - "{{ caddy_build_dir }}/dl"
+            - "{{ __caddy_build_out_dir }}"
+          loop_control:
+            loop_var: __caddy_dir
+
+        - name: Check Go on the control node.
+          ansible.builtin.command: go version
+          register: __caddy_local_go
+          changed_when: false
+          failed_when: false
+
+        - name: Set Go suitability fact.
+          ansible.builtin.set_fact:
+            __caddy_local_go_version: >-
+              {{ __caddy_local_go.stdout | default('') | regex_search('go([0-9]+\.[0-9]+(?:\.[0-9]+)?)', '\1') | first | default('') }}
+
+        - name: Set whether the local Go is usable.
+          ansible.builtin.set_fact:
+            __caddy_use_local_go: >-
+              {{
+                __caddy_local_go_version | length > 0
+                and __caddy_local_go_version is version(caddy_go_min_version, '>=')
+              }}
+
+        - name: Fail if no suitable Go and download is disabled.
+          ansible.builtin.assert:
+            that: __caddy_use_local_go | bool or caddy_go_download | bool
+            fail_msg: >-
+              Go >= {{ caddy_go_min_version }} is required on the control node
+              (found: {{ __caddy_local_go_version | default('none', true) }}).
+              Install it or set caddy_go_download: true.
+
+        - name: Fetch latest stable Go version from go.dev.
+          ansible.builtin.uri:
+            url: https://go.dev/dl/?mode=json
+            return_content: true
+          register: __caddy_go_releases
+          when: not __caddy_use_local_go | bool and caddy_go_version | length == 0
+
+        - name: Fetch latest xcaddy release from GitHub.
+          ansible.builtin.uri:
+            url: https://api.github.com/repos/caddyserver/xcaddy/releases/latest
+            return_content: true
+          register: __caddy_xcaddy_release
+          when: caddy_xcaddy_version | length == 0
+
+        - name: Set toolchain version facts.
+          ansible.builtin.set_fact:
+            __caddy_go_version: >-
+              {{
+                caddy_go_version if caddy_go_version | length > 0
+                else (
+                  __caddy_go_releases.json | default([]) |
+                  selectattr('stable', 'equalto', true) |
+                  map(attribute='version') | first | default('') |
+                  regex_replace('^go', '')
+                )
+              }}
+            __caddy_xcaddy_version: >-
+              {{
+                caddy_xcaddy_version if caddy_xcaddy_version | length > 0
+                else __caddy_xcaddy_release.json.tag_name | regex_replace('^v', '')
+              }}
+
+        - name: Download Go tarball.
+          ansible.builtin.get_url:
+            url: "https://go.dev/dl/go{{ __caddy_go_version }}.{{ __caddy_local_goos }}-{{ __caddy_local_goarch }}.tar.gz"
+            dest: "{{ caddy_build_dir }}/dl/go{{ __caddy_go_version }}.{{ __caddy_local_goos }}-{{ __caddy_local_goarch }}.tar.gz"
+            mode: "0600"
+          when: not __caddy_use_local_go | bool
+
+        - name: Create Go extraction directory.
+          ansible.builtin.file:
+            path: "{{ caddy_build_dir }}/goroot"
+            state: directory
+            mode: "0700"
+          when: not __caddy_use_local_go | bool
+
+        - name: Extract downloaded Go.
+          ansible.builtin.unarchive:
+            src: "{{ caddy_build_dir }}/dl/go{{ __caddy_go_version }}.{{ __caddy_local_goos }}-{{ __caddy_local_goarch }}.tar.gz"
+            dest: "{{ caddy_build_dir }}/goroot"
+            creates: "{{ caddy_build_dir }}/goroot/go/bin/go"
+          when: not __caddy_use_local_go | bool
+
+        - name: Download xcaddy tarball.
+          ansible.builtin.get_url:
+            url: >-
+              https://github.com/caddyserver/xcaddy/releases/download/v{{ __caddy_xcaddy_version
+              }}/xcaddy_{{ __caddy_xcaddy_version }}_{{ 'mac' if __caddy_local_goos == 'darwin' else __caddy_local_goos
+              }}_{{ __caddy_local_goarch }}.tar.gz
+            dest: "{{ caddy_build_dir }}/dl/xcaddy_{{ __caddy_xcaddy_version }}_{{ __caddy_local_goos }}_{{ __caddy_local_goarch }}.tar.gz"
+            mode: "0600"
+
+        - name: Create xcaddy extraction directory.
+          ansible.builtin.file:
+            path: "{{ caddy_build_dir }}/xcaddy"
+            state: directory
+            mode: "0700"
+
+        - name: Extract xcaddy binary.
+          ansible.builtin.unarchive:
+            src: "{{ caddy_build_dir }}/dl/xcaddy_{{ __caddy_xcaddy_version }}_{{ __caddy_local_goos }}_{{ __caddy_local_goarch }}.tar.gz"
+            dest: "{{ caddy_build_dir }}/xcaddy"
+            include:
+              - xcaddy
+            creates: "{{ caddy_build_dir }}/xcaddy/xcaddy"
+
+        - name: Run xcaddy build.
+          ansible.builtin.command:
+            cmd: >-
+              {{ caddy_build_dir }}/xcaddy/xcaddy build {{ __caddy_version_resolved }}
+              --with {{ caddy_plugins | join(' --with ') }}
+              --output {{ __caddy_build_binary }}
+          environment:
+            GOOS: "{{ __caddy_goos }}"
+            GOARCH: "{{ __caddy_goarch }}"
+            CGO_ENABLED: "0"
+            GOTOOLCHAIN: auto
+            GOFLAGS: -modcacherw
+            HOME: "{{ caddy_build_dir }}"
+            GOPATH: "{{ caddy_build_dir }}/gopath"
+            GOCACHE: "{{ caddy_build_dir }}/gocache"
+            PATH: >-
+              {{ '' if __caddy_use_local_go | bool else caddy_build_dir + '/goroot/go/bin:' }}{{
+              lookup('ansible.builtin.env', 'PATH') }}
+          changed_when: true
+
+        - name: Make the built binary executable.
+          ansible.builtin.file:
+            path: "{{ __caddy_build_binary }}"
+            mode: "0755"
+
+      always:
+        - name: Make build caches writable for removal.
+          ansible.builtin.command: "chmod -R u+w {{ caddy_build_dir }}"
+          changed_when: false
+          failed_when: false
+
+        - name: Remove build toolchain and caches.
+          ansible.builtin.file:
+            path: "{{ caddy_build_dir }}/{{ __caddy_tmp_entry }}"
+            state: absent
+          loop:
+            - goroot
+            - xcaddy
+            - gopath
+            - gocache
+            - Library  # macOS: Go caches under $HOME/Library
+            - dl
+          loop_control:
+            loop_var: __caddy_tmp_entry
+
+    - name: Find outdated cached builds.
+      ansible.builtin.find:
+        paths: "{{ __caddy_build_out_dir }}"
+        patterns: "caddy-*"
+        excludes: "{{ __caddy_build_binary | basename }}"
+      register: __caddy_old_builds
+
+    - name: Remove outdated cached builds.
+      ansible.builtin.file:
+        path: "{{ __caddy_old_build.path }}"
+        state: absent
+      loop: "{{ __caddy_old_builds.files }}"
+      loop_control:
+        label: "{{ __caddy_old_build.path }}"
+        loop_var: __caddy_old_build

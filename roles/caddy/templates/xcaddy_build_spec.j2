@@ -1,7 +1,7 @@
 {{ ansible_managed | comment }}
-caddy_version: "{{ caddy_version }}"
-xcaddy_version: "{{ __xcaddy_version }}"
-go_version: "{{ __go_version }}"
+caddy_version: "{{ __caddy_version_resolved }}"
+goos: "{{ __caddy_goos }}"
+goarch: "{{ __caddy_goarch }}"
 plugins:
 {% for plugin in caddy_plugins | sort %}
   - {{ plugin }}
