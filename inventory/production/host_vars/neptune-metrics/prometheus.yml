@@ -1,5 +1,6 @@
 ---
 # yaml-language-server: $schema=none
+prometheus_version: "3.17.0"
 prometheus_domain: "metrics.{{ network.domain }}"
 prometheus_file_sd_dir: "/etc/prometheus/file_sd"
 prometheus_storage_retention: "30d"

@@ -1,5 +1,6 @@
 ---
 # yaml-language-server: $schema=none
+alertmanager_version: "0.35.1"
 alertmanager_domain: "alerts.{{ network.domain }}"
 alertmanager_web_external_url: "https://{{ alertmanager_domain }}/"
 
