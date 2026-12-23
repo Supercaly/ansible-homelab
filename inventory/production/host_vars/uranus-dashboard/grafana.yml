@@ -1,4 +1,5 @@
 ---
+grafana_version: "13.4.1"
 grafana_dashboard_domain: "dashboard.{{ network.domain }}"
 grafana_dashboard_port: 3000
 # grafana_provisioning_synced: true
