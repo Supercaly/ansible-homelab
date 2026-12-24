@@ -1,6 +1,6 @@
 ---
 immich_domain: "photo.{{ network.domain }}"
-immich_version: "v3"
+immich_version: "v4"
 
 immich_root: "{{ docker_base_root }}/immich"
 immich_port: 2283
