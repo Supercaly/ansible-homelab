@@ -24,7 +24,7 @@ all:
     kvm:
       hosts:
         earth-docker:
-        jupyter-docker:
+        jupiter-docker:
 
     # --- Functional groups ---
     # Used by playbooks as targets across inventories.
@@ -48,7 +48,7 @@ all:
     docker:
       hosts:
         earth-docker:
-        jupyter-docker:
+        jupiter-docker:
 
     # Services hosted on Docker hosts.
     # Each service has its own group: move it to another Docker host by
@@ -67,7 +67,7 @@ all:
         earth-docker:
     immich:
       hosts:
-        jupyter-docker:
+        jupiter-docker:
     speedtest_tracker:
       hosts:
         earth-docker:
