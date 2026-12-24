@@ -1,5 +1,5 @@
 ---
-caddy_version: "v2.11.4"
+caddy_version: "v2.11.9"
 caddy_global_options: |
     email "{{ email_acme }}"
     acme_dns infomaniak "{{ vault_infomaniak_token }}"

@@ -102,19 +102,23 @@ caddy_sites:
 
 ### Plugin options
 
-When `caddy_plugins` is non-empty, Caddy is compiled from source using [xcaddy](https://github.com/caddyserver/xcaddy) instead of being installed from the OS package manager. Go and xcaddy are downloaded automatically. Caddy is rebuilt only when the plugin list or versions change.
+When `caddy_plugins` is non-empty, Caddy is compiled with [xcaddy](https://github.com/caddyserver/xcaddy) **on the control node** instead of being installed from the OS package manager. The binary is cross-compiled for the target host (`GOOS`/`GOARCH` come from its facts) and copied to `/usr/bin/caddy`; no toolchain is ever installed on the host.
+
+Everything is built under `caddy_build_dir` (default `/tmp/ansible-caddy-build`). The control node's Go is used when it is at least `caddy_go_min_version`, otherwise Go is downloaded there (`caddy_go_download`). xcaddy is always downloaded. After the build Go, xcaddy and caches are removed; only the final binary is kept, named after Caddy version, target platform and plugin list, so an identical build is not repeated. Newly unpinned plugin versions are not picked up automatically: use `caddy_build_force: true`.
 
 Switching between installation methods is handled automatically.
 
 | Name | Default | Description |
 | - | - | - |
 | `caddy_plugins` | `[]` | Caddy plugins to build in. |
-| `caddy_version` | `""` | Caddy version to build (e.g. `v2.9.1`). Empty means latest. |
-| `caddy_xcaddy_version` | `""` | xcaddy version to install. Empty means latest from GitHub releases. |
-| `caddy_go_version` | `""` | Go version to install. Empty means latest stable from [go.dev](go.dev). |
-| `caddy_go_install_dir` | `/usr/local/go` | Directory where Go is installed. |
-| `caddy_xcaddy_bin` | `/usr/local/bin/xcaddy` | Path to the xcaddy binary. |
-| `caddy_xcaddy_cleanup` | `true` | Remove Go, xcaddy, and build tarballs after a successful build. Set to `false` to keep the toolchain for debugging. |
+| `caddy_version` | `""` | Caddy version to build (e.g. `v2.9.1`). Empty means latest (resolved at every run: pin it). |
+| `caddy_xcaddy_version` | `""` | xcaddy version to download. Empty means latest from GitHub releases. |
+| `caddy_go_min_version` | `"1.21"` | Minimum Go version accepted on the control node. |
+| `caddy_go_download` | `true` | Download Go when the control node has none suitable; otherwise fail. |
+| `caddy_go_version` | `""` | Go version to download. Empty means latest stable from [go.dev](https://go.dev). |
+| `caddy_build_dir` | `/tmp/ansible-caddy-build` | Working/cache directory on the control node. |
+| `caddy_build_keep_cache` | `true` | Keep the built binary in `caddy_build_dir`. When `false` the directory is removed after install. |
+| `caddy_build_force` | `false` | Rebuild even if a cached binary exists. |
 
 ## Dependencies
 

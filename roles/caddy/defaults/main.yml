@@ -57,25 +57,34 @@ caddy_rm_unmanaged_sites: true
 
 # List of Caddy plugins to build with xcaddy.
 # When empty, Caddy is installed via the OS package manager.
-# When non-empty, Caddy is compiled with xcaddy and the listed plugins.
+# When non-empty, Caddy is compiled with xcaddy ON THE CONTROL NODE, cross-compiled for the
+# target host (GOOS/GOARCH from its facts) and copied to /usr/bin/caddy.
 caddy_plugins: []
 
-# Caddy version to build with xcaddy. Empty string means latest.
+# Caddy version to build with xcaddy (e.g. v2.11.9). Empty string means latest.
+# Pin it: with an empty value the latest release is resolved at every run.
 caddy_version: ""
 
-# xcaddy version to install. Empty string means latest from GitHub releases.
+# xcaddy version to download on the control node. Empty string means latest from GitHub releases.
 caddy_xcaddy_version: ""
 
-# Go version to install for building with xcaddy. Empty string means latest stable from go.dev.
+# Go on the control node must be at least this version (>= 1.21 can fetch the toolchain Caddy needs).
+caddy_go_min_version: "1.21"
+
+# If the control node has no suitable Go, download one into the build directory.
+# When false the role fails instead.
+caddy_go_download: true
+
+# Go version to download when needed. Empty string means latest stable from go.dev.
 caddy_go_version: ""
 
-# Directory where Go is installed.
-caddy_go_install_dir: "/usr/local/go"
+# Working directory on the control node. Go, xcaddy and caches are removed after each build;
+# only out/caddy-<version>-<os>-<arch>-<plugins hash> is kept so identical builds are not repeated.
+caddy_build_dir: "/tmp/ansible-caddy-build"
 
-# Path to the xcaddy binary.
-caddy_xcaddy_bin: "/usr/local/bin/xcaddy"
+# Keep the built binary in caddy_build_dir. When false the whole directory is removed after install.
+caddy_build_keep_cache: true
 
-# Remove Go, xcaddy, and build tarballs after a successful build.
-# Recommended for production: leaves only the Caddy binary on the server.
-# Set to false to keep the toolchain installed (useful for debugging).
-caddy_xcaddy_cleanup: true
+# Rebuild even if a cached binary for the same version and plugins exists
+# (e.g. to pick up new unpinned plugin versions).
+caddy_build_force: false
