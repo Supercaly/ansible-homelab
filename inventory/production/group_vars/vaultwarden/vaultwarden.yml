@@ -1,7 +1,7 @@
 ---
-vaultwarden_server_version: "1.37.1"
+vaultwarden_server_version: "1.38.0"
 vaultwarden_timezone: "{{ system_locale_timezone }}"
-vaultwarden_backup_version: "1.27.0"
+vaultwarden_backup_version: "1.27.4"
 
 vaultwarden_port: 8001
 
