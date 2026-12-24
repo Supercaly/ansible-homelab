@@ -1,0 +1,32 @@
+---
+# Intel compute runtime (OpenCL) from the upstream GitHub releases.
+- name: Assert amd64 architecture.
+  ansible.builtin.assert:
+    that: ansible_facts['architecture'] == 'x86_64'
+    fail_msg: The Intel compute runtime debs are only published for amd64.
+
+- name: Ensure download directory exists.
+  ansible.builtin.file:
+    path: "{{ jellyfin_neo_download_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Download Intel compute runtime packages.
+  ansible.builtin.get_url:
+    url: "{{ __jellyfin_neo_pkg.base }}/{{ __jellyfin_neo_pkg.deb }}"
+    dest: "{{ jellyfin_neo_download_dir }}/{{ __jellyfin_neo_pkg.deb }}"
+    mode: "0644"
+  loop: "{{ __jellyfin_neo_packages }}"
+  loop_control:
+    loop_var: __jellyfin_neo_pkg
+    label: "{{ __jellyfin_neo_pkg.deb }}"
+
+# Listed in dependency order.
+- name: Install Intel compute runtime packages.
+  ansible.builtin.apt:
+    deb: "{{ jellyfin_neo_download_dir }}/{{ __jellyfin_neo_pkg.deb }}"
+    state: present
+  loop: "{{ __jellyfin_neo_packages }}"
+  loop_control:
+    loop_var: __jellyfin_neo_pkg
+    label: "{{ __jellyfin_neo_pkg.deb }}"

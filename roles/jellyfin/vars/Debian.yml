@@ -1,4 +1,24 @@
 ---
-jellyfin_hwaccel_intel_packages:
-  - intel-media-va-driver-non-free
-  - intel-opencl-icd
+# `intel-opencl-icd` is not packaged anymore in Debian 13 (trixie) and later: there the Intel
+# compute runtime (OpenCL) is installed from the GitHub releases, see hwaccel-neo.yml.
+# On older releases the distro package is used.
+__jellyfin_hwaccel_intel_neo: "{{ ansible_facts['distribution_major_version'] is version('13', '>=') }}"
+jellyfin_hwaccel_intel_packages: >-
+  {{
+    ['intel-media-va-driver-non-free']
+    + ([] if __jellyfin_hwaccel_intel_neo | bool else ['intel-opencl-icd'])
+  }}
+
+__jellyfin_igc_base: "https://github.com/intel/intel-graphics-compiler/releases/download/v{{ jellyfin_igc_version }}"
+__jellyfin_neo_base: "https://github.com/intel/compute-runtime/releases/download/{{ jellyfin_neo_version }}"
+__jellyfin_neo_packages:
+  - base: "{{ __jellyfin_igc_base }}"
+    deb: "intel-igc-core-2_{{ jellyfin_igc_deb_version }}_amd64.deb"
+  - base: "{{ __jellyfin_igc_base }}"
+    deb: "intel-igc-opencl-2_{{ jellyfin_igc_deb_version }}_amd64.deb"
+  - base: "{{ __jellyfin_neo_base }}"
+    deb: "libigdgmm12_{{ jellyfin_gmmlib_version }}_amd64.deb"
+  - base: "{{ __jellyfin_neo_base }}"
+    deb: "libze-intel-gpu1_{{ jellyfin_neo_version }}-0_amd64.deb"
+  - base: "{{ __jellyfin_neo_base }}"
+    deb: "intel-opencl-icd_{{ jellyfin_neo_version }}-0_amd64.deb"

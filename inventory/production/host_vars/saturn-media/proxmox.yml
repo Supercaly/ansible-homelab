@@ -22,7 +22,7 @@ proxmox_lxc:
   devices:
     dev0:
       path: "/dev/dri/renderD128"
-      gid: "104"
+      gid: "992"
   netif:
     net0: >-
       name={{ interfaces.lan.device }},ip={{

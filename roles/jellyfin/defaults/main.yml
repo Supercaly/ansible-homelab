@@ -23,3 +23,15 @@ jellyfin_ffmpeg_dir: "/usr/lib/jellyfin-ffmpeg"
 # AMD: jellyfin-ffmpeg already includes Mesa drivers.
 # Intel: requires VA-API driver packages (non-free repo on Debian).
 jellyfin_hwaccel: "none"
+
+# Intel compute runtime (OpenCL) installed from GitHub releases on Debian, where
+# `intel-opencl-icd` is not packaged. Versions come from the release notes of
+# https://github.com/intel/compute-runtime/releases (section "Components revisions").
+jellyfin_neo_version: "26.44.40734.8"
+# intel-graphics-compiler: tag version and full deb version (includes the build number).
+jellyfin_igc_version: "2.43.9"
+jellyfin_igc_deb_version: "2.43.9+23453"
+# gmmlib: version of the libigdgmm12 deb shipped with the compute-runtime release.
+jellyfin_gmmlib_version: "22.10.2"
+# Directory where the .deb files are downloaded.
+jellyfin_neo_download_dir: "/var/cache/jellyfin-neo"

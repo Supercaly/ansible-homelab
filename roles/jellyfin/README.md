@@ -44,7 +44,7 @@ Set `jellyfin_hwaccel` to enable GPU-accelerated transcoding. The Jellyfin wizar
 | - | - | - |
 | `jellyfin_hwaccel` | `none` | Hardware acceleration type. One of: `none`, `intel`, `amd`. |
 
-**`intel`**: on Debian, enables the `non-free` repository and installs Intel VA-API/QSV drivers. On Ubuntu, no extra repository is needed.
+**`intel`**: on Debian, enables the `non-free` repository and installs Intel VA-API/QSV drivers. On Debian 12 and earlier `intel-opencl-icd` comes from the distro. Since it is no longer packaged in Debian 13 and later, there the Intel compute runtime (OpenCL) is downloaded from the [GitHub releases](https://github.com/intel/compute-runtime/releases) (`amd64` only; versions in `jellyfin_neo_version`, `jellyfin_igc_version`, `jellyfin_igc_deb_version`, `jellyfin_gmmlib_version`). On Ubuntu, no extra repository is needed.
 
 **`amd`**: `jellyfin-ffmpeg` already bundles the required Mesa drivers.
 

@@ -2,7 +2,7 @@
 system_groups__host:
   # Ensure render group exist for iGPU passthrough
   - name: render
-    gid: 104
+    gid: 992
   # Ensure shared media group exist
   - name: media
     gid: 2000

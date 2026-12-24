@@ -6,7 +6,7 @@
   ansible.builtin.apt:
     name:
       - jellyfin
-      - jellyfin-ffmpeg7
+      - jellyfin-ffmpeg8
     state: present
 
 - name: Ensure ffmpeg symlinks exist.

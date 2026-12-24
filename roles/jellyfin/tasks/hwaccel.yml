@@ -30,3 +30,7 @@
       ansible.builtin.apt:
         name: "{{ jellyfin_hwaccel_intel_packages }}"
         state: present
+
+    - name: Install Intel compute runtime (OpenCL) from GitHub.
+      ansible.builtin.include_tasks: hwaccel-neo.yml
+      when: __jellyfin_hwaccel_intel_neo | default(false) | bool
